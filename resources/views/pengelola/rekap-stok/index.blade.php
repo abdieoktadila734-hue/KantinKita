@@ -15,6 +15,7 @@
             <div class="p-5 sm:p-6 border-b border-line bg-surface-muted/40">
                 <p class="text-xs font-bold uppercase tracking-wider text-brand">Langkah 1 dari 3</p>
                 <h2 class="mt-1 text-xl font-display font-bold text-ink">Hitung stok sebelum istirahat pertama</h2>
+                <p class="mt-1 text-sm text-ink-secondary">Sisa stok kemarin tetap tersedia untuk dijual. Masukkan jumlah stok baru yang datang hari ini; sistem akan menambahkannya ke sisa stok. Isi 0 jika tidak ada stok baru.</p>
                 <p class="mt-1 text-sm text-ink-secondary">Tanggal {{ tanggal_id($tanggal, 'd F Y') }} · {{ $menus->count() }} menu · Pastikan semua jumlah sesuai stok fisik.</p>
             </div>
 
@@ -28,7 +29,7 @@
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm">
                             <thead class="bg-surface-muted/60 text-xs uppercase tracking-wider text-ink-secondary">
-                                <tr><th class="px-5 py-3">Menu</th><th class="px-5 py-3">Harga</th><th class="px-5 py-3">Stok fisik</th></tr>
+                                <tr><th class="px-5 py-3">Menu</th><th class="px-5 py-3">Harga</th><th class="px-5 py-3">Stok baru masuk hari ini</th></tr>
                             </thead>
                             <tbody class="divide-y divide-line">
                                 @foreach ($menus as $menu)
@@ -36,8 +37,9 @@
                                         <td class="px-5 py-4 font-semibold text-ink">{{ $menu->nama_menu }} <span class="block text-xs font-normal text-ink-muted">{{ $menu->tersedia ? 'Ditampilkan ke siswa' : 'Tidak ditampilkan ke siswa' }}{{ $menu->pemasok ? ' · Titipan: '.$menu->pemasok->nama_pemasok : ' · Milik kantin' }}</span></td>
                                         <td class="px-5 py-4 whitespace-nowrap text-ink-secondary">{{ rupiah($menu->harga) }}</td>
                                         <td class="px-5 py-3 w-44">
-                                            <label class="sr-only" for="stok-{{ $menu->id }}">Jumlah stok {{ $menu->nama_menu }}</label>
-                                            <input id="stok-{{ $menu->id }}" name="stok[{{ $menu->id }}]" type="number" min="0" step="1" value="{{ old('stok.'.$menu->id, $menu->stok) }}" required inputmode="numeric" class="w-full min-h-11 px-3.5 rounded-xl bg-surface border border-line text-ink tabular-nums focus:border-brand" />
+                                            <label class="sr-only" for="stok-{{ $menu->id }}">Stok baru yang masuk untuk {{ $menu->nama_menu }}</label>
+                                            <span class="mb-1 block text-xs text-ink-secondary">Sisa yang dibawa: {{ $menu->stok }}</span>
+                                            <input id="stok-{{ $menu->id }}" name="stok[{{ $menu->id }}]" type="number" min="0" step="1" value="{{ old('stok.'.$menu->id) }}" placeholder="Jumlah stok baru" required inputmode="numeric" class="w-full min-h-11 px-3.5 rounded-xl bg-surface border border-line text-ink tabular-nums focus:border-brand" />
                                             @error('stok.'.$menu->id)<span class="mt-1 block text-xs text-danger">{{ $message }}</span>@enderror
                                         </td>
                                     </tr>

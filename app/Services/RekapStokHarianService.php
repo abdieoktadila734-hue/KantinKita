@@ -51,7 +51,8 @@ class RekapStokHarianService
                     throw new DomainException("Atur bagian sekolah untuk pemasok {$menu->pemasok?->nama_pemasok} sebelum memulai hitungan stok.");
                 }
 
-                $jumlah = $stok[$menu->id];
+                // Carry yesterday's unsold items forward, then add today's incoming stock.
+                $jumlah = (int) $menu->stok + $stok[$menu->id];
                 $menu->update(['stok' => $jumlah]);
                 $rekap->detail()->create([
                     'menu_id' => $menu->id,
