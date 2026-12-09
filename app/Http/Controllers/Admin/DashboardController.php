@@ -11,10 +11,10 @@ use App\Services\DashboardAnalyticsService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
-// Menampilkan ringkasan analitik dan metrik utama seluruh kantin untuk dashboard admin.
+// Nampilin ringkasan data dan grafik semua kantin buat dashboard admin.
 class DashboardController extends Controller
 {
-    // Mengumpulkan data ringkasan, grafik omzet, stok rendah, dan pengumuman terbaru.
+    // Ambil data ringkasan, grafik omzet, stok menipis, sama pengumuman terbaru.
     public function index(DashboardAnalyticsService $analytics): View
     {
         $summary = $analytics->getSummary(null);

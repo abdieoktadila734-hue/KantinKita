@@ -10,10 +10,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-// Mengelola daftar menu favorit yang disimpan oleh murid.
+// Controller buat ngatur daftar menu favorit murid.
 class FavoritController extends Controller
 {
-    // Menampilkan daftar menu favorit milik murid yang sedang login.
+    // Tampilkan menu favorit milik murid yang lagi login.
     public function index(Request $request): View
     {
         /** @var Murid $murid */
@@ -30,7 +30,7 @@ class FavoritController extends Controller
         return view('murid.favorit', compact('murid', 'menus', 'search'));
     }
 
-    // Menambah atau menghapus menu dari daftar favorit murid (mendukung AJAX dan redirect).
+    // Tambah atau hapus menu dari daftar favorit (bisa AJAX atau redirect biasa).
     public function toggle(Menu $menu, Request $request): JsonResponse|RedirectResponse
     {
         /** @var Murid $murid */

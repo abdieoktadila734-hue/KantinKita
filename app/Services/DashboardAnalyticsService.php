@@ -12,7 +12,7 @@ use App\Models\TransaksiPenjualan;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
-// Layanan agregasi metrik, grafik, dan ringkasan operasional dashboard.
+// Ngumpulin angka ringkasan, grafik, dan data operasional buat halaman dashboard.
 class DashboardAnalyticsService
 {
     /**
@@ -26,7 +26,7 @@ class DashboardAnalyticsService
         $today = Carbon::today();
         $yesterday = Carbon::yesterday();
 
-        // Gabungkan omzet kasir langsung dan rekap stok harian untuk hari ini serta kemarin.
+        // Gabungin omzet kasir langsung sama rekap stok harian (hari ini & kemarin).
         $penjualanTransaksiHariIni = (float) TransaksiPenjualan::query()
             ->milikKantin($kantinId)
             ->where('status', 'selesai')
@@ -55,7 +55,7 @@ class DashboardAnalyticsService
 
         $penjualanKemarin = $penjualanTransaksiKemarin + $penjualanRekapKemarin;
 
-        // Hitung persentase tren penjualan harian dibanding kemarin.
+        // Hitung naik-turunnya penjualan hari ini dibanding kemarin dalam persen.
         $trenPenjualan = $penjualanKemarin > 0
             ? round((($penjualanHariIni - $penjualanKemarin) / $penjualanKemarin) * 100, 1)
             : ($penjualanHariIni > 0 ? 100.0 : 0.0);
@@ -66,7 +66,7 @@ class DashboardAnalyticsService
             ->whereDate('tanggal_transaksi', $today)
             ->count();
 
-        // Gabungkan penjualan menu 30 hari terakhir dari kasir dan rekap untuk menu terlaris.
+        // Gabungin data penjualan menu 30 hari terakhir (kasir + rekap) buat cari yang paling laris.
         $menuTerjual30Hari = DetailPenjualan::query()
             ->select('detail_penjualan.menu_id', DB::raw('SUM(detail_penjualan.jumlah) as total_terjual'))
             ->join('transaksi_penjualan', 'detail_penjualan.transaksi_penjualan_id', '=', 'transaksi_penjualan.id')
@@ -103,7 +103,7 @@ class DashboardAnalyticsService
             'total_terjual' => $menuTerjual30HariTotal[$menuTerlarisId],
         ] : null;
 
-        // Hitung jumlah bahan baku yang mendekati atau di bawah batas stok minimum.
+        // Hitung ada berapa bahan baku yang stoknya udah mepet atau habis.
         $bahanHampirHabisCount = BahanBaku::query()
             ->milikKantin($kantinId)
             ->hampirHabis()
@@ -208,7 +208,7 @@ class DashboardAnalyticsService
         }
         $top5Menus = collect($topMenuTotals)->sortByDesc('total_qty')->take(5)->values();
 
-        // Ambil transaksi terbaru, peringatan stok, dan jadwal piket hari ini.
+        // Ambil daftar transaksi terbaru, stok bahan yang menipis, sama jadwal piket hari ini.
         $transaksiTerbaru = TransaksiPenjualan::query()
             ->with(['kantin', 'murid'])
             ->milikKantin($kantinId)

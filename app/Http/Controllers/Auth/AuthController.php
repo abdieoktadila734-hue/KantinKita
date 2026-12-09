@@ -36,7 +36,7 @@ class AuthController extends Controller
         $password = $request->string('password')->toString();
         $remember = $request->boolean('remember');
 
-        // Batasi percobaan login maks 5x per kombinasi identifier + IP (60 detik)
+        // Batasin percobaan login maksimal 5 kali per akun + IP dalam 60 detik
         $throttleKey = $this->throttleKey('login', $identifier, $request);
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
@@ -52,7 +52,7 @@ class AuthController extends Controller
         // Keluarkan sesi peran lain agar tidak terjadi tumpang tindih guard
         $this->logoutAllGuards();
 
-        // Deteksi otomatis: format email untuk Admin/Pengelola, selain itu NIS untuk Murid
+        // Deteksi otomatis: kalau formatnya email berarti Admin/Pengelola, selain itu NIS Murid
         $role = null;
         $user = null;
         $credentialsByRole = filter_var($identifier, FILTER_VALIDATE_EMAIL)
@@ -106,7 +106,7 @@ class AuthController extends Controller
 
     public function register(RegisterMuridRequest $request): RedirectResponse
     {
-        // Registrasi mandiri hanya untuk Murid; setelah terdaftar langsung login ke guard murid
+        // Daftar mandiri khusus buat Murid, beres daftar langsung login otomatis
         $murid = Murid::create([
             'nis' => trim($request->string('nis')->toString()),
             'nama' => trim($request->string('nama')->toString()),

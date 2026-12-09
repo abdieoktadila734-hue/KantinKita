@@ -13,10 +13,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Throwable;
 
-// Menangani transaksi penjualan tunai langsung di kasir kantin.
+// Ngatur transaksi penjualan tunai langsung di kasir kantin.
 class KasirController extends Controller
 {
-    // Menampilkan halaman kasir hanya dengan menu yang tersedia dan masih memiliki stok.
+    // Tampilkan halaman kasir, isinya cuma menu yang tersedia dan stoknya masih ada.
     public function index(): View
     {
         /** @var PengelolaKantin $pengelola */
@@ -35,7 +35,7 @@ class KasirController extends Controller
         return view('pengelola.kasir', compact('pengelola', 'menus', 'kategoris'));
     }
 
-    // Memproses penyimpanan transaksi kasir dan pengurangan stok melalui service.
+    // Simpan transaksi kasir sekaligus potong stok menu lewat service.
     public function store(KasirRequest $request, TransaksiService $transaksiService): RedirectResponse
     {
         /** @var PengelolaKantin $pengelola */

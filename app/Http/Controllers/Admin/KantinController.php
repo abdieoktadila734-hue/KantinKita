@@ -9,10 +9,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-// Mengelola data unit kantin beserta status operasionalnya.
+// Ngatur data unit kantin dan status bukanya.
 class KantinController extends Controller
 {
-    // Menampilkan daftar kantin dengan filter status, pencarian, dan jumlah relasi.
+    // Nampilin daftar kantin lengkap sama filter status, pencarian, dan jumlah datanya.
     public function index(Request $request): View
     {
         $search = $request->string('q')->trim()->toString();
@@ -43,7 +43,7 @@ class KantinController extends Controller
         ]);
     }
 
-    // Menyimpan data kantin baru.
+    // Simpan data kantin baru.
     public function store(KantinRequest $request): RedirectResponse
     {
         $kantin = Kantin::create($request->validated());
@@ -57,7 +57,7 @@ class KantinController extends Controller
         return view('admin.kantin.form', ['kantin' => $kantin, 'isEdit' => true]);
     }
 
-    // Memperbarui data kantin.
+    // Update data kantin.
     public function update(KantinRequest $request, Kantin $kantin): RedirectResponse
     {
         $kantin->update($request->validated());
@@ -66,10 +66,10 @@ class KantinController extends Controller
             ->with('success', "Data {$kantin->nama_kantin} berhasil diperbarui.");
     }
 
-    // Menghapus kantin jika belum memiliki data operasional terkait.
+    // Hapus kantin kalau belum ada data transaksi atau menu di dalamnya.
     public function destroy(Kantin $kantin): RedirectResponse
     {
-        // Cegah penghapusan jika kantin masih memiliki transaksi, setoran, menu, atau bahan baku.
+        // Jangan hapus kalau kantin masih punya transaksi, setoran, menu, atau bahan baku.
         if (
             $kantin->transaksiPenjualan()->exists()
             || $kantin->setoranPemasok()->exists()

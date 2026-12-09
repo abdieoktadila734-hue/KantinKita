@@ -16,10 +16,10 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Throwable;
 
-// Mengelola penerimaan setoran bahan baku dari pemasok dan status pelunasannya.
+// Ngatur penerimaan setoran bahan baku dari pemasok dan status bayarnya.
 class SetoranPemasokController extends Controller
 {
-    // Menampilkan riwayat setoran pemasok milik kantin pengelola dengan filter status dan tanggal.
+    // Tampilkan riwayat setoran pemasok kantin ini dengan filter status dan tanggal.
     public function index(Request $request): View
     {
         /** @var PengelolaKantin $pengelola */
@@ -62,7 +62,7 @@ class SetoranPemasokController extends Controller
         ));
     }
 
-    // Menampilkan form penerimaan setoran menggunakan pemasok aktif dan bahan baku milik kantin.
+    // Buka form terima setoran pakai daftar pemasok aktif dan bahan baku kantin ini.
     public function create(): View
     {
         /** @var PengelolaKantin $pengelola */
@@ -77,7 +77,7 @@ class SetoranPemasokController extends Controller
         return view('pengelola.setoran-pemasok.create', compact('pemasoks', 'bahanBakus'));
     }
 
-    // Mencatat setoran baru sekaligus menambah stok dan log bahan baku melalui service.
+    // Simpan setoran baru sekaligus tambah stok dan log bahan baku lewat service.
     public function store(SetoranPemasokRequest $request, SetoranPemasokService $service): RedirectResponse
     {
         /** @var PengelolaKantin $pengelola */
@@ -97,7 +97,7 @@ class SetoranPemasokController extends Controller
             ->with('success', "Setoran {$setoran->kode_setoran} berhasil diterima. Stok bahan baku & log telah diperbarui.");
     }
 
-    // Menandai pembayaran setoran pemasok sebagai lunas setelah otorisasi kantin.
+    // Tandai pembayaran setoran pemasok sudah lunas setelah dicek kepemilikan kantinnya.
     public function lunas(SetoranPemasok $setoran): RedirectResponse
     {
         Gate::authorize('update', $setoran);

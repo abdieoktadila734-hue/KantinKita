@@ -13,7 +13,7 @@ use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 
-// Konfigurasi ekspor Excel laporan KantinKita beserta styling lembar kerja.
+// Atur export laporan KantinKita ke Excel sekalian sama tampilan sheet-nya.
 class LaporanExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithTitle
 {
     /**
@@ -28,13 +28,13 @@ class LaporanExport implements FromCollection, ShouldAutoSize, WithEvents, WithH
         private readonly array $meta = [],
     ) {}
 
-    // Sediakan baris data laporan untuk diekspor ke Excel.
+    // Siapin baris data yang bakal dimasukin ke sheet Excel.
     public function collection(): Collection
     {
         return collect($this->rows);
     }
 
-    // Tentukan judul kolom pada baris header tabel Excel.
+    // Nentuin judul kolom buat baris header tabel Excel.
     /**
      * @return array<int, string>
      */
@@ -43,13 +43,13 @@ class LaporanExport implements FromCollection, ShouldAutoSize, WithEvents, WithH
         return $this->headings;
     }
 
-    // Batasi nama sheet maksimal 30 karakter sesuai batas Excel.
+    // Potong nama sheet maksimal 30 huruf sesuai aturan batas dari Excel.
     public function title(): string
     {
         return mb_substr($this->title, 0, 30);
     }
 
-    // Sisipkan kop laporan, gaya header, border, freeze pane, dan auto-filter setelah sheet terbentuk.
+    // Rapihin tampilan sheet pas udah jadi: tambah kop, warna header, border, freeze, sama filter.
     /**
      * @return array<string, callable>
      */

@@ -9,10 +9,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-// Mengelola data akun administrator sistem.
+// Ngatur data akun admin sistem.
 class AdminController extends Controller
 {
-    // Menampilkan daftar admin dengan pencarian dan pengurutan.
+    // Nampilin daftar admin, bisa cari dan urutin data.
     public function index(Request $request): View
     {
         $search = $request->string('q')->trim()->toString();
@@ -37,7 +37,7 @@ class AdminController extends Controller
         return view('admin.admin.form', ['admin' => new Admin(), 'isEdit' => false]);
     }
 
-    // Menyimpan akun admin baru.
+    // Simpan akun admin baru.
     public function store(AdminRequest $request): RedirectResponse
     {
         Admin::create($request->validated());
@@ -51,7 +51,7 @@ class AdminController extends Controller
         return view('admin.admin.form', ['admin' => $admin, 'isEdit' => true]);
     }
 
-    // Memperbarui data admin; pertahankan password lama jika field password kosong.
+    // Update data admin; kalau password dikosongin, pakai password lama.
     public function update(AdminRequest $request, Admin $admin): RedirectResponse
     {
         $data = $request->validated();
@@ -65,15 +65,15 @@ class AdminController extends Controller
             ->with('success', "Data admin {$admin->nama} berhasil diperbarui.");
     }
 
-    // Menghapus akun admin dengan perlindungan agar akun aktif dan admin terakhir tetap aman.
+    // Hapus akun admin, tapi akun yang lagi dipakai dan admin terakhir nggak bisa dihapus.
     public function destroy(Admin $admin): RedirectResponse
     {
-        // Cegah admin menghapus akunnya sendiri yang sedang login.
+        // Jangan sampai admin hapus akunnya sendiri yang lagi login.
         if ((int) auth('admin')->id() === (int) $admin->id) {
             return back()->with('error', 'Anda tidak dapat menghapus akun admin yang sedang digunakan.');
         }
 
-        // Pastikan sistem selalu memiliki minimal satu akun admin.
+        // Pastiin minimal masih ada satu akun admin di sistem.
         if (Admin::count() <= 1) {
             return back()->with('error', 'Minimal harus tersisa satu akun admin pada sistem.');
         }

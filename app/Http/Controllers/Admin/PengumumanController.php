@@ -10,10 +10,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-// Mengelola pengumuman resmi kantin yang dibuat oleh admin.
+// Ngatur pengumuman kantin yang dibuat sama admin.
 class PengumumanController extends Controller
 {
-    // Menampilkan daftar pengumuman dengan filter kantin, status, dan pencarian.
+    // Nampilin daftar pengumuman, bisa filter kantin, status, dan cari.
     public function index(Request $request): View
     {
         $search = $request->string('q')->trim()->toString();
@@ -52,7 +52,7 @@ class PengumumanController extends Controller
         ]);
     }
 
-    // Menyimpan pengumuman baru sekaligus mencatat admin pembuatnya.
+    // Simpan pengumuman baru sekalian catat siapa admin yang bikin.
     public function store(PengumumanRequest $request): RedirectResponse
     {
         $data = $request->validated();
@@ -75,7 +75,7 @@ class PengumumanController extends Controller
         ]);
     }
 
-    // Memperbarui isi atau status pengumuman.
+    // Update isi atau status pengumuman.
     public function update(PengumumanRequest $request, PengumumanKantin $pengumuman): RedirectResponse
     {
         $pengumuman->update($request->validated());
@@ -84,7 +84,7 @@ class PengumumanController extends Controller
             ->with('success', 'Pengumuman kantin berhasil diperbarui.');
     }
 
-    // Menghapus pengumuman kantin.
+    // Hapus pengumuman kantin.
     public function destroy(PengumumanKantin $pengumuman): RedirectResponse
     {
         $pengumuman->delete();

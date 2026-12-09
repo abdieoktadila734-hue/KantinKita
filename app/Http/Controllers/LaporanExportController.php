@@ -18,10 +18,10 @@ use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\Response;
 
-// Controller ekspor laporan transaksi, menu, bahan baku, dan setoran ke PDF atau Excel.
+// Controller buat export laporan transaksi, menu, bahan baku, sama setoran ke PDF/Excel.
 class LaporanExportController extends Controller
 {
-    // Ekspor laporan transaksi penjualan sesuai filter aktif.
+    // Export laporan transaksi penjualan sesuai filter yang lagi dipilih.
     public function transaksi(Request $request): Response
     {
         [$kantinId, $pengelola] = $this->scope($request);
@@ -79,7 +79,7 @@ class LaporanExportController extends Controller
         );
     }
 
-    // Ekspor laporan daftar menu dan nilai stoknya.
+    // Export laporan daftar menu lengkap sama nilai stoknya.
     public function menu(Request $request): Response
     {
         [$kantinId, $pengelola] = $this->scope($request);
@@ -130,7 +130,7 @@ class LaporanExportController extends Controller
         );
     }
 
-    // Ekspor laporan inventaris bahan baku beserta nilai persediaan.
+    // Export laporan stok bahan baku beserta nilai persediaannya.
     public function bahanBaku(Request $request): Response
     {
         [$kantinId, $pengelola] = $this->scope($request);
@@ -184,7 +184,7 @@ class LaporanExportController extends Controller
         );
     }
 
-    // Ekspor laporan riwayat setoran pemasok sesuai filter.
+    // Export laporan riwayat setoran pemasok sesuai filter.
     public function setoranPemasok(Request $request): Response
     {
         [$kantinId, $pengelola] = $this->scope($request);
@@ -241,7 +241,7 @@ class LaporanExportController extends Controller
         );
     }
 
-    // Batasi cakupan data ke kantin pengelola jika bukan admin.
+    // Kalau bukan admin, batasin datanya cuma buat kantin milik si pengelola aja.
     /**
      * @return array{0: ?int, 1: ?PengelolaKantin}
      */
@@ -290,7 +290,7 @@ class LaporanExportController extends Controller
         ], fn (?string $value): bool => $value !== null && $value !== '');
     }
 
-    // Render unduhan PDF (dengan nomor halaman) atau file Excel sesuai parameter format.
+    // Generate file download PDF (pakai nomor halaman) atau Excel sesuai format yang diminta.
     /**
      * @param  array<int, string>  $headings
      * @param  array<int, array<int, string|int|float|null>>  $rows

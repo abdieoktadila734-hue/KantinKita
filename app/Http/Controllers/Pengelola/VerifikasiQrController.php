@@ -9,10 +9,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-// Menangani pencarian dan verifikasi kode transaksi atau QR struk di kantin.
+// Ngatur pencarian dan verifikasi kode transaksi atau QR struk di kantin.
 class VerifikasiQrController extends Controller
 {
-    // Menampilkan halaman verifikasi beserta transaksi terbaru, atau langsung arahkan jika kode diisi.
+    // Tampilkan halaman verifikasi dan transaksi terbaru, atau langsung buka kalau kode sudah diisi.
     public function index(Request $request): View|RedirectResponse
     {
         if ($kode = trim($request->string('kode')->toString())) {
@@ -36,7 +36,7 @@ class VerifikasiQrController extends Controller
         ]);
     }
 
-    // Menampilkan detail transaksi yang diverifikasi dengan membatasi ke kantin milik pengelola.
+    // Tampilkan detail transaksi yang dicek, dibatasi khusus buat kantin pengelola.
     public function show(string $kode): View
     {
         /** @var PengelolaKantin $pengelola */

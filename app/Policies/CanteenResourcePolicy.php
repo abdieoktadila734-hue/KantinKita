@@ -20,7 +20,7 @@ class CanteenResourcePolicy
         return null;
     }
 
-    // Pengelola aktif hanya boleh melihat/mengubah/menghapus data milik kantinnya sendiri
+    // Cek biar pengelola aktif cuma bisa lihat data milik kantinnya sendiri
     public function view(mixed $user, Model $resource): bool
     {
         if ($user instanceof PengelolaKantin) {
@@ -31,7 +31,7 @@ class CanteenResourcePolicy
         return false;
     }
 
-    // Pastikan mutasi data (update) hanya untuk pengelola aktif dari kantin pemilik resource
+    // Cek biar pengelola aktif cuma bisa edit data milik kantinnya sendiri
     public function update(mixed $user, Model $resource): bool
     {
         if ($user instanceof PengelolaKantin) {
@@ -42,7 +42,7 @@ class CanteenResourcePolicy
         return false;
     }
 
-    // Pastikan penghapusan data hanya untuk pengelola aktif dari kantin pemilik resource
+    // Cek biar pengelola aktif cuma bisa hapus data milik kantinnya sendiri
     public function delete(mixed $user, Model $resource): bool
     {
         if ($user instanceof PengelolaKantin) {

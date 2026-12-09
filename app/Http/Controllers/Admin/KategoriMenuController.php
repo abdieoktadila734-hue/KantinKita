@@ -9,10 +9,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-// Mengelola master data kategori menu kantin.
+// Ngatur master data kategori menu kantin.
 class KategoriMenuController extends Controller
 {
-    // Menampilkan daftar kategori menu beserta jumlah menu di tiap kategori.
+    // Nampilin daftar kategori menu sama jumlah menu di masing-masing kategori.
     public function index(Request $request): View
     {
         $search = $request->string('q')->trim()->toString();
@@ -37,7 +37,7 @@ class KategoriMenuController extends Controller
         return view('admin.kategori-menu.form', ['kategori' => new KategoriMenu(), 'isEdit' => false]);
     }
 
-    // Menyimpan kategori menu baru.
+    // Simpan kategori menu baru.
     public function store(KategoriMenuRequest $request): RedirectResponse
     {
         $kategori = KategoriMenu::create($request->validated());
@@ -51,7 +51,7 @@ class KategoriMenuController extends Controller
         return view('admin.kategori-menu.form', ['kategori' => $kategoriMenu, 'isEdit' => true]);
     }
 
-    // Memperbarui data kategori menu.
+    // Update data kategori menu.
     public function update(KategoriMenuRequest $request, KategoriMenu $kategoriMenu): RedirectResponse
     {
         $kategoriMenu->update($request->validated());
@@ -60,10 +60,10 @@ class KategoriMenuController extends Controller
             ->with('success', "Kategori \"{$kategoriMenu->nama_kategori}\" berhasil diperbarui.");
     }
 
-    // Menghapus kategori menu jika tidak lagi dipakai oleh menu mana pun.
+    // Hapus kategori menu kalau udah nggak dipakai di menu mana pun.
     public function destroy(KategoriMenu $kategoriMenu): RedirectResponse
     {
-        // Cegah penghapusan jika kategori masih digunakan oleh daftar menu.
+        // Jangan hapus kalau kategorinya masih dipakai di daftar menu.
         if ($kategoriMenu->menu()->exists()) {
             return back()->with('error', "Kategori \"{$kategoriMenu->nama_kategori}\" tidak dapat dihapus karena masih digunakan oleh daftar menu.");
         }

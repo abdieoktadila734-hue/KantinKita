@@ -11,10 +11,10 @@ use App\Models\TransaksiPenjualan;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
-// Layanan hitung stok harian Kantin Utama (stok awal, istirahat 1, istirahat 2, dan bagi hasil).
+// Ngurus hitungan stok harian Kantin Utama (awal, istirahat 1 & 2, sampai bagi hasil).
 class RekapStokHarianService
 {
-    // Buka sesi rekap harian dengan membawa sisa stok kemarin ditambah stok masuk hari ini.
+    // Mulai rekap harian: bawa sisa stok kemarin ditambah stok masuk hari ini.
     /** @param array<string|int, int|string> $stok */
     public function mulai(PengelolaKantin $pengelola, array $stok): RekapStokHarian
     {
@@ -71,7 +71,7 @@ class RekapStokHarianService
         });
     }
 
-    // Catat sisa dan tambahan stok setelah jam istirahat pertama.
+    // Catat sisa stok sama tambahan barang setelah jam istirahat pertama.
     /**
      * @param array<string|int, int|string> $stok
      * @param array<string|int, int|string> $tambahan
@@ -85,7 +85,7 @@ class RekapStokHarianService
         return $this->catatHitungan($pengelola, $rekap, $stok, $tambahan, 'menunggu_istirahat_pertama');
     }
 
-    // Catat sisa akhir setelah istirahat kedua sekaligus hitung bagi hasil pemasok.
+    // Catat sisa akhir setelah istirahat kedua sekaligus hitung bagi hasil ke pemasok.
     /**
      * @param array<string|int, int|string> $stok
      * @param array<string|int, int|string> $tambahan
@@ -99,7 +99,7 @@ class RekapStokHarianService
         return $this->catatHitungan($pengelola, $rekap, $stok, $tambahan, 'menunggu_istirahat_kedua');
     }
 
-    // Kembalikan stok dan status rekap ke tahap sebelumnya jika belum terkunci admin/pembayaran.
+    // Balikin status rekap & stok ke tahap sebelumnya kalau belum dikunci admin atau dibayar.
     public function bukaUlangHitungan(PengelolaKantin $pengelola, RekapStokHarian $rekap, string $tahap): void
     {
         $this->pastikanKantinUtama($pengelola->kantin_id);
@@ -157,7 +157,7 @@ class RekapStokHarianService
         });
     }
 
-    // Validasi, perbarui stok menu, dan simpan ringkasan penjualan saat tahap akhir selesai.
+    // Cek input, update stok menu, terus simpan ringkasan penjualan pas tahap akhir beres.
     protected function catatHitungan(
         PengelolaKantin $pengelola,
         RekapStokHarian $rekap,
@@ -242,7 +242,7 @@ class RekapStokHarianService
         });
     }
 
-    // Hitung total penjualan serta porsi sekolah dan masing-masing pemasok dalam satuan sen.
+    // Hitung total penjualan plus jatah sekolah dan tiap pemasok (pakai satuan sen biar presisi).
     /** @return array{total_penjualan_sen: int, bagian_sekolah_sen: int, pemasok: array<int, array{nama_pemasok: string, total_penjualan_sen: int, bagian_sekolah_sen: int, bagian_pemasok_sen: int}>} */
     protected function hitungPembagian($detail): array
     {
@@ -279,7 +279,7 @@ class RekapStokHarianService
         ];
     }
 
-    // Pastikan seluruh menu aktif memiliki input hitungan yang lengkap.
+    // Pastiin semua menu yang aktif udah diisi angkanya, jangan ada yang kelewat.
     /** @param array<string|int, int|string> $input @param array<int, int|string> $ids @return array<int, int> */
     protected function pastikanSemuaMenuDihitung(array $input, array $ids, int $default = -1): array
     {
@@ -300,7 +300,7 @@ class RekapStokHarianService
         return $normalized;
     }
 
-    // Batasi fitur hitung stok harian hanya untuk Kantin Utama.
+    // Pastiin fitur rekap stok harian ini cuma bisa dipakai sama Kantin Utama.
     protected function pastikanKantinUtama(int $kantinId): void
     {
         $isUtama = Kantin::query()->whereKey($kantinId)->where('nama_kantin', 'Kantin Utama')->exists();

@@ -23,7 +23,7 @@ class EnsureRole
             if (Auth::guard($role)->check()) {
                 $user = Auth::guard($role)->user();
 
-                // Tolak pengelola berstatus nonaktif meski masih memiliki sesi login
+                // Tendang pengelola yang akunnya dinonaktifin walau sesinya masih nyangkut
                 if ($role === 'pengelola' && $user instanceof PengelolaKantin && $user->status !== 'aktif') {
                     Auth::guard('pengelola')->logout();
                     $request->session()->invalidate();
@@ -42,8 +42,8 @@ class EnsureRole
         // Jika login di guard lain (akses lintas peran), berikan 403 yang rapi
         foreach ($validGuards as $guard) {
             if (Auth::guard($guard)->check()) {
-                // Guest (belum login): kembalikan 401 untuk API/AJAX atau redirect ke halaman login
-        if ($request->expectsJson()) {
+                // Kalau request API/AJAX, balikin 403 JSON biar rapi
+                if ($request->expectsJson()) {
                     return response()->json([
                         'message' => 'Anda tidak memiliki izin untuk mengakses halaman atau aksi ini.',
                     ], 403);
@@ -53,7 +53,7 @@ class EnsureRole
             }
         }
 
-        // Guest (belum login): kembalikan 401 untuk API/AJAX atau redirect ke halaman login
+        // Belum login: balikin 401 buat API/AJAX, atau arahin ke halaman login
         if ($request->expectsJson()) {
             return response()->json(['message' => 'Silakan masuk terlebih dahulu.'], 401);
         }

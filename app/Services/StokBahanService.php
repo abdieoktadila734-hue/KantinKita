@@ -8,7 +8,7 @@ use App\Models\PengelolaKantin;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
-// Layanan pencatatan mutasi stok bahan baku (masuk, keluar, rusak, penyesuaian).
+// Ngurus keluar-masuk stok bahan baku (masuk, keluar, rusak, sama penyesuaian).
 class StokBahanService
 {
     /**
@@ -26,13 +26,13 @@ class StokBahanService
         }
 
         return DB::transaction(function () use ($bahanBaku, $pengelola, $jenis, $jumlah, $keterangan): LogBahanBaku {
-            // Kunci baris bahan baku agar perhitungan stok sebelum/sesudah bebas race condition.
+            // Kunci baris bahannya biar hitungan stok sebelum dan sesudahnya aman dari race condition.
             /** @var BahanBaku $locked */
             $locked = BahanBaku::query()->whereKey($bahanBaku->id)->lockForUpdate()->firstOrFail();
 
             $stokSebelum = (float) $locked->stok;
 
-            // Hitung stok akhir sesuai jenis mutasi dan tolak jika hasilnya negatif.
+            // Hitung stok akhir sesuai jenis mutasinya, tolak kalau stoknya jadi minus.
             $stokSesudah = match ($jenis) {
                 'masuk' => $stokSebelum + $jumlah,
                 'keluar', 'rusak' => $stokSebelum - $jumlah,

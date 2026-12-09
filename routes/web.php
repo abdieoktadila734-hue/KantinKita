@@ -27,7 +27,7 @@ use App\Http\Controllers\Pengelola\TransaksiController as PengelolaTransaksiCont
 use App\Http\Controllers\Pengelola\VerifikasiQrController;
 use Illuminate\Support\Facades\Route;
 
-// Autentikasi publik (satu pintu login untuk Admin, Pengelola, dan Murid + registrasi Murid)
+// Halaman login satu pintu buat semua peran + daftar akun baru khusus murid
 Route::get('/', [AuthController::class, 'home'])->name('home');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -38,7 +38,7 @@ Route::post('/register', [AuthController::class, 'register'])->name('register.su
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Portal Murid: katalog menu & polling stok live, favorit, serta pengumuman aktif
+// Portal Murid: lihat katalog menu, cek stok live, favorit, sama pengumuman
 Route::middleware('role:murid')->prefix('murid')->name('murid.')->group(function (): void {
     Route::get('/katalog', [KatalogController::class, 'index'])->name('katalog');
     Route::get('/katalog/stok', [KatalogController::class, 'stok'])->name('katalog.stok');
@@ -47,7 +47,7 @@ Route::middleware('role:murid')->prefix('murid')->name('murid.')->group(function
     Route::get('/pengumuman', [MuridPengumumanController::class, 'index'])->name('pengumuman.index');
 });
 
-// Panel Pengelola Kantin: operasional harian per kantin (POS, stok, rekap, setoran, piket)
+// Panel Pengelola: urus jualan harian (kasir, stok, rekap, setoran, jadwal piket)
 Route::middleware('role:pengelola')->prefix('pengelola')->name('pengelola.')->group(function (): void {
     Route::get('/dashboard', [PengelolaDashboardController::class, 'index'])->name('dashboard');
     Route::get('/rekap-stok', [PengelolaRekapStokController::class, 'index'])->name('rekap-stok.index');
@@ -90,7 +90,7 @@ Route::middleware('role:pengelola')->prefix('pengelola')->name('pengelola.')->gr
     Route::patch('/setoran-pemasok/{setoran}/lunas', [PengelolaSetoranPemasokController::class, 'lunas'])->name('setoran-pemasok.lunas');
 });
 
-// Panel Admin: monitoring seluruh kantin, verifikasi rekap Kantin Utama, laporan, dan master data
+// Panel Admin: pantau semua kantin, cek rekap Kantin Utama, laporan, dan master data
 Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/rekap-stok-kantin-utama', [AdminRekapStokController::class, 'index'])->name('rekap-stok.index');
     Route::patch('/rekap-stok-kantin-utama/{rekap}/terima', [AdminRekapStokController::class, 'terima'])->name('rekap-stok.terima');
