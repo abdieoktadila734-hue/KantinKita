@@ -13,8 +13,10 @@ use App\Models\TransaksiPenjualan;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+// Menyajikan laporan transaksi, menu, bahan baku, dan setoran pemasok dengan filter.
 class LaporanController extends Controller
 {
+    // Menampilkan laporan transaksi penjualan beserta total omzet transaksi selesai.
     public function transaksi(Request $request): View
     {
         $search = $request->string('q')->trim()->toString();
@@ -61,6 +63,7 @@ class LaporanController extends Controller
         ));
     }
 
+    // Menampilkan laporan daftar menu beserta filter kantin, kategori, dan ketersediaan.
     public function menu(Request $request): View
     {
         $search = $request->string('q')->trim()->toString();
@@ -90,6 +93,7 @@ class LaporanController extends Controller
         return view('admin.laporan.menu', compact('menus', 'kantins', 'kategoris', 'search', 'kantinId', 'kategoriId', 'status'));
     }
 
+    // Menampilkan laporan stok bahan baku termasuk filter stok hampir habis.
     public function bahanBaku(Request $request): View
     {
         $search = $request->string('q')->trim()->toString();
@@ -120,6 +124,7 @@ class LaporanController extends Controller
         return view('admin.laporan.bahan-baku', compact('bahanBaku', 'kantins', 'pemasoks', 'search', 'kantinId', 'pemasokId', 'hampirHabis'));
     }
 
+    // Menampilkan laporan setoran pemasok dan akumulasi nominalnya.
     public function setoranPemasok(Request $request): View
     {
         $search = $request->string('q')->trim()->toString();

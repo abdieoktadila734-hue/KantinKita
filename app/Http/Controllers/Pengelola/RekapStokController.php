@@ -15,12 +15,15 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Throwable;
 
+// Mengelola alur hitung stok harian khusus Kantin Utama (stok awal, istirahat 1, dan istirahat 2).
 class RekapStokController extends Controller
 {
+    // Menampilkan status rekap stok hari ini serta mengecek apakah hitungan tahap kedua masih boleh diulang.
     public function index(): View
     {
         /** @var PengelolaKantin $pengelola */
         $pengelola = auth('pengelola')->user()->loadMissing('kantin');
+        // Batasi fitur rekap stok harian hanya untuk pengelola Kantin Utama.
         abort_unless($pengelola->kantin?->nama_kantin === 'Kantin Utama', 403, 'Fitur ini khusus untuk pengelola Kantin Utama.');
 
         $tanggal = now('Asia/Jakarta')->toDateString();
@@ -45,6 +48,7 @@ class RekapStokController extends Controller
         return view('pengelola.rekap-stok.index', compact('pengelola', 'rekap', 'menus', 'tanggal', 'bisaUlangiKedua'));
     }
 
+    // Memulai rekap harian dengan mencatat stok awal seluruh menu Kantin Utama.
     public function mulai(Request $request, RekapStokHarianService $service): RedirectResponse
     {
         $data = $request->validate([
@@ -66,16 +70,19 @@ class RekapStokController extends Controller
             ->with('success', "Stok awal {$rekap->tanggal->format('d/m/Y')} berhasil disimpan. Siswa sekarang dapat melihat stok Kantin Utama.");
     }
 
+    // Mencatat sisa dan tambahan stok setelah istirahat pertama.
     public function istirahatPertama(Request $request, RekapStokHarian $rekap, RekapStokHarianService $service): RedirectResponse
     {
         return $this->simpanHitungan($request, $rekap, $service, true);
     }
 
+    // Mencatat sisa dan tambahan stok setelah istirahat kedua untuk menyelesaikan rekap harian.
     public function istirahatKedua(Request $request, RekapStokHarian $rekap, RekapStokHarianService $service): RedirectResponse
     {
         return $this->simpanHitungan($request, $rekap, $service, false);
     }
 
+    // Membuka kembali tahap hitungan tertentu jika memenuhi syarat koreksi.
     public function ulangiHitungan(Request $request, RekapStokHarian $rekap, RekapStokHarianService $service): RedirectResponse
     {
         /** @var PengelolaKantin $pengelola */
@@ -99,6 +106,7 @@ class RekapStokController extends Controller
         return redirect()->route('pengelola.rekap-stok.index')->with('success', 'Silakan periksa dan ulangi hitungan stok yang dipilih.');
     }
 
+    // Memvalidasi kepemilikan kantin dan meneruskan penyimpanan hitungan istirahat pertama/kedua ke service.
     protected function simpanHitungan(
         Request $request,
         RekapStokHarian $rekap,

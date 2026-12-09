@@ -9,8 +9,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+// Mengelola data akun murid pada sistem kantin.
 class MuridController extends Controller
 {
+    // Menampilkan daftar murid dengan filter kelas, pencarian, dan pengurutan.
     public function index(Request $request): View
     {
         $search = $request->string('q')->trim()->toString();
@@ -40,6 +42,7 @@ class MuridController extends Controller
         return view('admin.murid.form', ['murid' => new Murid(['jenis_kelamin' => 'L']), 'isEdit' => false]);
     }
 
+    // Menyimpan data murid baru.
     public function store(MuridRequest $request): RedirectResponse
     {
         $murid = Murid::create($request->validated());
@@ -53,6 +56,7 @@ class MuridController extends Controller
         return view('admin.murid.form', ['murid' => $murid, 'isEdit' => true]);
     }
 
+    // Memperbarui data murid; pertahankan password lama jika tidak diubah.
     public function update(MuridRequest $request, Murid $murid): RedirectResponse
     {
         $data = $request->validated();
@@ -66,8 +70,10 @@ class MuridController extends Controller
             ->with('success', "Data murid {$murid->nama} berhasil diperbarui.");
     }
 
+    // Menghapus data murid jika belum memiliki riwayat transaksi.
     public function destroy(Murid $murid): RedirectResponse
     {
+        // Cegah penghapusan untuk menjaga riwayat transaksi penjualan tetap valid.
         if ($murid->transaksiPenjualan()->exists()) {
             return back()->with('error', "Data murid \"{$murid->nama}\" tidak dapat dihapus karena memiliki riwayat transaksi.");
         }

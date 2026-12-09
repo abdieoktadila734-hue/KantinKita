@@ -11,8 +11,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+// Mengelola jadwal piket pengelola kantin dari sisi admin.
 class JadwalPiketController extends Controller
 {
+    // Menampilkan daftar jadwal piket dengan filter kantin, status, dan rentang tanggal.
     public function index(Request $request): View
     {
         $search = $request->string('q')->trim()->toString();
@@ -60,6 +62,7 @@ class JadwalPiketController extends Controller
         ]);
     }
 
+    // Menyimpan jadwal piket baru.
     public function store(JadwalPiketAdminRequest $request): RedirectResponse
     {
         JadwalPiketKantin::create($request->validated());
@@ -81,6 +84,7 @@ class JadwalPiketController extends Controller
         ]);
     }
 
+    // Memperbarui data jadwal piket.
     public function update(JadwalPiketAdminRequest $request, JadwalPiketKantin $jadwalPiket): RedirectResponse
     {
         $jadwalPiket->update($request->validated());
@@ -89,6 +93,7 @@ class JadwalPiketController extends Controller
             ->with('success', 'Jadwal piket berhasil diperbarui.');
     }
 
+    // Menghapus jadwal piket.
     public function destroy(JadwalPiketKantin $jadwalPiket): RedirectResponse
     {
         $jadwalPiket->delete();

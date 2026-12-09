@@ -12,8 +12,10 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+// Menangani tampilan katalog menu dan pembaruan stok real-time untuk murid.
 class KatalogController extends Controller
 {
+    // Menampilkan daftar menu dengan filter kantin, kategori, ketersediaan, dan pengumuman aktif.
     public function index(Request $request): View
     {
         /** @var Murid $murid */
@@ -32,6 +34,7 @@ class KatalogController extends Controller
             ->filterKategori($kategoriId)
             ->when($ketersediaan === 'tersedia', fn ($q) => $q->filterTersedia('tersedia'));
 
+        // Prioritaskan menu yang masih tersedia dan memiliki stok di urutan atas.
         match ($sort) {
             'nama' => $menusQuery->orderBy('nama_menu'),
             'harga_asc', 'termurah' => $menusQuery->orderBy('harga'),
@@ -99,6 +102,7 @@ class KatalogController extends Controller
                 ];
             });
 
+        // Matikan cache browser agar polling stok selalu menerima data terbaru.
         return response()
             ->json([
                 'updated_at' => now()->toIso8601String(),

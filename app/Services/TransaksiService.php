@@ -11,6 +11,7 @@ use App\Models\TransaksiPenjualan;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
+// Layanan transaksi kasir langsung dengan penguncian stok atomik.
 class TransaksiService
 {
     /**
@@ -32,6 +33,7 @@ class TransaksiService
             // Serialize sales against stock-count start/reopen operations.
             Kantin::query()->whereKey($pengelola->kantin_id)->lockForUpdate()->firstOrFail();
 
+            // Tolak kasir jika rekap stok harian sedang berjalan agar omzet tidak tercatat ganda.
             $rekapBerjalan = RekapStokHarian::query()
                 ->where('kantin_id', $pengelola->kantin_id)
                 ->whereDate('tanggal', now('Asia/Jakarta')->toDateString())
@@ -45,6 +47,7 @@ class TransaksiService
             $menuIds = array_keys($normalizedItems);
             sort($menuIds);
 
+            // Kunci menu terurut berdasarkan ID untuk mencegah deadlock dan overselling.
             $menus = Menu::query()
                 ->whereIn('id', $menuIds)
                 ->where('kantin_id', $pengelola->kantin_id)
@@ -88,6 +91,7 @@ class TransaksiService
                 ];
             }
 
+            // Simpan header transaksi, detail item, dan kurangi stok menu dalam satu transaksi.
             $transaksi = TransaksiPenjualan::create([
                 'kode_transaksi' => KodeGenerator::transaksi(),
                 'kantin_id' => $pengelola->kantin_id,
@@ -125,6 +129,7 @@ class TransaksiService
         return DB::transaction(function () use ($transaksi, $alasan): TransaksiPenjualan {
             // Serialize stock restoration against an active stock count.
             Kantin::query()->whereKey($transaksi->kantin_id)->lockForUpdate()->firstOrFail();
+            // Tolak pembatalan saat rekap stok harian sedang berjalan.
             $rekapBerjalan = RekapStokHarian::query()
                 ->where('kantin_id', $transaksi->kantin_id)
                 ->whereDate('tanggal', now('Asia/Jakarta')->toDateString())
@@ -144,6 +149,7 @@ class TransaksiService
                 throw new DomainException('Transaksi ini sudah dibatalkan sebelumnya.');
             }
 
+            // Kembalikan stok seluruh menu pada transaksi lalu tandai status dibatalkan.
             $details = DetailPenjualan::query()
                 ->where('transaksi_penjualan_id', $lockedTrx->id)
                 ->orderBy('menu_id')
@@ -185,6 +191,7 @@ class TransaksiService
      */
     protected function normalizeItems(array $items): array
     {
+        // Gabungkan item menu duplikat sebelum proses penguncian stok.
         $grouped = [];
 
         foreach ($items as $item) {

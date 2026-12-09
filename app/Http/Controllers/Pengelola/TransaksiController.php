@@ -12,8 +12,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
+// Mengelola riwayat, detail, cetak struk, dan pembatalan transaksi penjualan kantin.
 class TransaksiController extends Controller
 {
+    // Menampilkan daftar transaksi milik kantin pengelola dengan filter dan pengurutan.
     public function index(Request $request): View
     {
         /** @var PengelolaKantin $pengelola */
@@ -50,6 +52,7 @@ class TransaksiController extends Controller
         ));
     }
 
+    // Menampilkan detail transaksi setelah memastikan otorisasi kepemilikan kantin.
     public function show(TransaksiPenjualan $transaksi): View
     {
         Gate::authorize('view', $transaksi);
@@ -58,6 +61,7 @@ class TransaksiController extends Controller
         return view('pengelola.transaksi.show', compact('transaksi'));
     }
 
+    // Menampilkan halaman cetak struk untuk transaksi yang terotorisasi.
     public function struk(TransaksiPenjualan $transaksi): View
     {
         Gate::authorize('view', $transaksi);
@@ -66,6 +70,7 @@ class TransaksiController extends Controller
         return view('pengelola.transaksi.struk', compact('transaksi'));
     }
 
+    // Membatalkan transaksi yang sah dan mengembalikan stok menu via service.
     public function batal(TransaksiPenjualan $transaksi, TransaksiService $transaksiService): RedirectResponse
     {
         Gate::authorize('update', $transaksi);

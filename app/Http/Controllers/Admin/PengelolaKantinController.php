@@ -10,8 +10,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+// Mengelola akun pengelola kantin beserta penempatan kantinnya.
 class PengelolaKantinController extends Controller
 {
+    // Menampilkan daftar pengelola kantin dengan filter kantin, status, dan pencarian.
     public function index(Request $request): View
     {
         $search = $request->string('q')->trim()->toString();
@@ -49,6 +51,7 @@ class PengelolaKantinController extends Controller
         ]);
     }
 
+    // Menyimpan data pengelola kantin baru.
     public function store(PengelolaKantinRequest $request): RedirectResponse
     {
         $pengelola = PengelolaKantin::create($request->validated());
@@ -68,6 +71,7 @@ class PengelolaKantinController extends Controller
         ]);
     }
 
+    // Memperbarui data pengelola; abaikan password jika tidak diisi.
     public function update(PengelolaKantinRequest $request, PengelolaKantin $pengelolaKantin): RedirectResponse
     {
         $data = $request->validated();
@@ -81,8 +85,10 @@ class PengelolaKantinController extends Controller
             ->with('success', "Data pengelola {$pengelolaKantin->nama} berhasil diperbarui.");
     }
 
+    // Menghapus pengelola kantin jika belum memiliki riwayat transaksi atau log stok.
     public function destroy(PengelolaKantin $pengelolaKantin): RedirectResponse
     {
+        // Cegah penghapusan untuk menjaga integritas histori transaksi dan log stok.
         if ($pengelolaKantin->transaksiPenjualan()->exists() || $pengelolaKantin->logBahanBaku()->exists()) {
             return back()->with('error', "Pengelola \"{$pengelolaKantin->nama}\" tidak dapat dihapus karena sudah tercatat pada transaksi atau log stok. Ubah status ke Nonaktif saja.");
         }

@@ -9,8 +9,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
+// Mengelola verifikasi penerimaan uang rekap harian dan pembayaran pemasok di Kantin Utama.
 class RekapStokController extends Controller
 {
+    // Menampilkan daftar rekap stok harian khusus Kantin Utama.
     public function index(): View
     {
         $kantin = Kantin::query()->where('nama_kantin', 'Kantin Utama')->first();
@@ -23,14 +25,17 @@ class RekapStokController extends Controller
         return view('admin.rekap-stok.index', compact('kantin', 'rekapHarian'));
     }
 
+    // Mencatat konfirmasi penerimaan uang fisik oleh admin setelah rekap selesai.
     public function terima(RekapStokHarian $rekap): RedirectResponse
     {
+        // Batasi hanya untuk rekap milik Kantin Utama.
         abort_unless($rekap->kantin()->where('nama_kantin', 'Kantin Utama')->exists(), 404);
 
         if ($rekap->status !== 'selesai') {
             return back()->with('error', 'Rekap belum lengkap. Admin hanya dapat menerima uang setelah hitungan istirahat kedua selesai.');
         }
 
+        // Gunakan transaksi dan kunci baris agar konfirmasi tidak diproses ganda.
         $hasil = DB::transaction(function () use ($rekap): string {
             /** @var RekapStokHarian $terkunci */
             $terkunci = RekapStokHarian::query()->whereKey($rekap->id)->lockForUpdate()->firstOrFail();
@@ -56,11 +61,13 @@ class RekapStokController extends Controller
         };
     }
 
+    // Mencatat pembayaran bagian pemasok setelah uang rekap diterima admin.
     public function bayarPemasok(RekapStokHarian $rekap, \App\Models\PembayaranPemasokRekap $pembayaran): RedirectResponse
     {
         abort_unless((int) $pembayaran->rekap_stok_harian_id === (int) $rekap->id, 404);
         abort_unless($rekap->kantin()->where('nama_kantin', 'Kantin Utama')->exists(), 404);
 
+        // Pastikan uang fisik sudah diterima admin sebelum membayar pemasok.
         if ($rekap->status !== 'selesai' || ! $rekap->diterima_admin_pada) {
             return back()->with('error', 'Tandai uang dari pengelola sudah diterima sebelum mencatat pembayaran bagian pemasok.');
         }
@@ -69,6 +76,7 @@ class RekapStokController extends Controller
             return back()->with('error', 'Tidak ada pembayaran yang perlu diberikan kepada pemasok ini.');
         }
 
+        // Kunci baris rekap dan pembayaran untuk mencegah pencatatan pembayaran ganda.
         $dibayar = DB::transaction(function () use ($rekap, $pembayaran): bool {
             /** @var RekapStokHarian $rekapTerkunci */
             $rekapTerkunci = RekapStokHarian::query()->whereKey($rekap->id)->lockForUpdate()->firstOrFail();

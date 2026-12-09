@@ -9,8 +9,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+// Mengelola data pemasok bahan baku dan menu titipan.
 class PemasokController extends Controller
 {
+    // Menampilkan daftar pemasok beserta jumlah setoran dan menu terkait.
     public function index(Request $request): View
     {
         $search = $request->string('q')->trim()->toString();
@@ -38,6 +40,7 @@ class PemasokController extends Controller
         return view('admin.pemasok.form', ['pemasok' => new Pemasok(['status' => 'aktif']), 'isEdit' => false]);
     }
 
+    // Menyimpan data pemasok baru.
     public function store(PemasokRequest $request): RedirectResponse
     {
         $pemasok = Pemasok::create($request->validated());
@@ -51,6 +54,7 @@ class PemasokController extends Controller
         return view('admin.pemasok.form', ['pemasok' => $pemasok, 'isEdit' => true]);
     }
 
+    // Memperbarui data pemasok.
     public function update(PemasokRequest $request, Pemasok $pemasok): RedirectResponse
     {
         $pemasok->update($request->validated());
@@ -59,8 +63,10 @@ class PemasokController extends Controller
             ->with('success', "Pemasok {$pemasok->nama_pemasok} berhasil diperbarui.");
     }
 
+    // Menghapus pemasok jika belum terhubung dengan data operasional.
     public function destroy(Pemasok $pemasok): RedirectResponse
     {
+        // Cegah penghapusan jika pemasok masih terkait setoran, bahan baku, menu, atau pembayaran.
         if ($pemasok->setoranPemasok()->exists() || $pemasok->bahanBaku()->exists() || $pemasok->menu()->exists() || $pemasok->pembayaranPemasok()->exists()) {
             return back()->with('error', "Pemasok \"{$pemasok->nama_pemasok}\" tidak dapat dihapus karena masih terhubung dengan bahan baku, menu titipan, atau setoran.");
         }

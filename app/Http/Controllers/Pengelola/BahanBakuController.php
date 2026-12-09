@@ -16,8 +16,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
+// Mengelola master bahan baku kantin serta pencatatan log pergerakan stoknya.
 class BahanBakuController extends Controller
 {
+    // Menampilkan daftar bahan baku kantin, filter stok hampir habis, dan log pergerakan terbaru.
     public function index(Request $request): View
     {
         /** @var PengelolaKantin $pengelola */
@@ -64,6 +66,7 @@ class BahanBakuController extends Controller
         ));
     }
 
+    // Menampilkan form tambah bahan baku dengan daftar pemasok aktif.
     public function create(): View
     {
         $pemasoks = Pemasok::query()->where('status', 'aktif')->orderBy('nama_pemasok')->get();
@@ -75,6 +78,7 @@ class BahanBakuController extends Controller
         ]);
     }
 
+    // Menyimpan bahan baku baru yang otomatis terikat pada kantin pengelola.
     public function store(BahanBakuRequest $request): RedirectResponse
     {
         /** @var PengelolaKantin $pengelola */
@@ -88,6 +92,7 @@ class BahanBakuController extends Controller
             ->with('success', "Bahan baku \"{$data['nama_bahan']}\" berhasil ditambahkan.");
     }
 
+    // Menampilkan form edit bahan baku setelah otorisasi kepemilikan kantin.
     public function edit(BahanBaku $bahanBaku): View
     {
         Gate::authorize('update', $bahanBaku);
@@ -100,6 +105,7 @@ class BahanBakuController extends Controller
         ]);
     }
 
+    // Memperbarui data bahan baku yang sudah terotorisasi.
     public function update(BahanBakuRequest $request, BahanBaku $bahanBaku): RedirectResponse
     {
         Gate::authorize('update', $bahanBaku);
@@ -109,6 +115,7 @@ class BahanBakuController extends Controller
             ->with('success', "Bahan baku \"{$bahanBaku->nama_bahan}\" berhasil diperbarui.");
     }
 
+    // Menghapus bahan baku hanya jika belum memiliki riwayat setoran pemasok.
     public function destroy(BahanBaku $bahanBaku): RedirectResponse
     {
         Gate::authorize('delete', $bahanBaku);
@@ -124,6 +131,7 @@ class BahanBakuController extends Controller
             ->with('success', "Bahan baku \"{$nama}\" berhasil dihapus.");
     }
 
+    // Menampilkan riwayat pergerakan stok untuk satu bahan baku.
     public function logForm(BahanBaku $bahanBaku): View
     {
         Gate::authorize('view', $bahanBaku);
@@ -136,6 +144,7 @@ class BahanBakuController extends Controller
         return view('pengelola.bahan-baku.log', compact('bahanBaku', 'logs'));
     }
 
+    // Mencatat penambahan atau pengurangan stok bahan baku secara atomik melalui service.
     public function logStore(
         LogBahanBakuRequest $request,
         BahanBaku $bahanBaku,

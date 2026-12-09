@@ -6,6 +6,7 @@ use App\Models\SetoranPemasok;
 use App\Models\TransaksiPenjualan;
 use Illuminate\Support\Carbon;
 
+// Generator kode unik harian berurutan untuk transaksi dan setoran.
 class KodeGenerator
 {
     /**
@@ -17,6 +18,7 @@ class KodeGenerator
         $tgl = ($tanggal ?? now())->format('Ymd');
         $prefix = "TRX-{$tgl}-";
 
+        // Kunci baris terakhir agar nomor urut tidak bentrok saat transaksi bersamaan.
         $last = TransaksiPenjualan::query()
             ->where('kode_transaksi', 'like', $prefix.'%')
             ->orderByDesc('kode_transaksi')
@@ -41,6 +43,7 @@ class KodeGenerator
         $tgl = ($tanggal ?? now())->format('Ymd');
         $prefix = "STR-{$tgl}-";
 
+        // Kunci baris terakhir agar nomor urut setoran tetap unik.
         $last = SetoranPemasok::query()
             ->where('kode_setoran', 'like', $prefix.'%')
             ->orderByDesc('kode_setoran')

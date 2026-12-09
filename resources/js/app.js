@@ -4,10 +4,12 @@ import Chart from 'chart.js/auto';
 window.Alpine = Alpine;
 window.Chart = Chart;
 
+// Inisialisasi Alpine.js, Chart.js, serta utilitas tema dan UI global.
 const THEME_STORAGE_KEY = 'kantinkita_theme';
 let themeTransitionTimer = null;
 
 document.addEventListener('alpine:init', () => {
+    // Store pengelola tema terang/gelap dengan persistensi localStorage.
     Alpine.store('theme', {
         dark: document.documentElement.classList.contains('dark'),
 
@@ -46,6 +48,7 @@ document.addEventListener('alpine:init', () => {
         },
     });
 
+    // Store notifikasi toast sementara di antarmuka.
     Alpine.store('toast', {
         items: [],
 
@@ -62,6 +65,7 @@ document.addEventListener('alpine:init', () => {
         },
     });
 
+    // Store state stok menu dan status kantin untuk pembaruan real-time.
     Alpine.store('stock', {
         map: {},
         kantins: {},
@@ -102,6 +106,7 @@ document.addEventListener('alpine:init', () => {
         },
     });
 
+    // Komponen modal konfirmasi dengan focus trap untuk aksesibilitas.
     Alpine.data('confirmDialog', (config = {}) => ({
         open: false,
         action: '',
@@ -157,6 +162,7 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    // Komponen papan stok yang melakukan polling berkala saat tab aktif.
     Alpine.data('stockBoard', (config) => ({
         url: config.url,
         loading: true,
@@ -247,6 +253,7 @@ document.addEventListener('alpine:init', () => {
     }));
 });
 
+// Helper global untuk memformat angka ke format mata uang Rupiah.
 window.formatRupiah = function (amount) {
     const n = Math.round(Number(amount || 0));
     return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');

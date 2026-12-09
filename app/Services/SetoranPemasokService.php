@@ -9,6 +9,7 @@ use App\Models\SetoranPemasok;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
+// Layanan pencatatan setoran bahan baku dari pemasok ke inventaris kantin.
 class SetoranPemasokService
 {
     /**
@@ -22,6 +23,7 @@ class SetoranPemasokService
     public function terimaSetoran(PengelolaKantin $pengelola, array $data): SetoranPemasok
     {
         return DB::transaction(function () use ($pengelola, $data): SetoranPemasok {
+            // Kunci baris bahan baku agar pembaruan stok dan log berjalan atomik.
             /** @var BahanBaku $bahan */
             $bahan = BahanBaku::query()
                 ->whereKey((int) $data['bahan_baku_id'])
@@ -38,6 +40,7 @@ class SetoranPemasokService
 
             $kodeSetoran = KodeGenerator::setoran();
 
+            // Simpan data setoran, tambah stok bahan baku, dan catat log mutasi stok.
             $setoran = SetoranPemasok::create([
                 'kode_setoran' => $kodeSetoran,
                 'pemasok_id' => (int) $data['pemasok_id'],

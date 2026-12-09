@@ -14,10 +14,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Alias middleware untuk membatasi route per peran (admin, pengelola, murid)
         $middleware->alias([
             'role' => EnsureRole::class,
         ]);
 
+        // Guest diarahkan ke halaman login; user yang sudah login diarahkan ke dashboard perannya
         $middleware->redirectGuestsTo(fn () => route('login'));
 
         $middleware->redirectUsersTo(function () {
@@ -35,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Kembalikan error format JSON untuk request API atau AJAX (fetch)
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

@@ -8,8 +8,10 @@ use App\Models\PengumumanKantin;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+// Menampilkan pengumuman kantin yang sedang aktif untuk murid.
 class PengumumanController extends Controller
 {
+    // Mengambil pengumuman aktif berdasarkan pencarian dan filter kantin (termasuk pengumuman umum).
     public function index(Request $request): View
     {
         $search = $request->string('q')->trim()->toString();

@@ -15,8 +15,10 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
+// Mengelola CRUD menu kantin serta menjaga konsistensi rekap stok dan riwayat transaksi.
 class MenuController extends Controller
 {
+    // Menampilkan daftar menu milik kantin pengelola beserta filter kategori dan ketersediaan.
     public function index(Request $request): View
     {
         /** @var PengelolaKantin $pengelola */
@@ -49,6 +51,7 @@ class MenuController extends Controller
         return view('pengelola.menu.index', compact('menus', 'kategoris', 'search', 'kategoriId', 'status'));
     }
 
+    // Menampilkan form tambah menu dengan pilihan pemasok aktif yang sudah memiliki persentase sekolah.
     public function create(): View
     {
         $kategoris = KategoriMenu::query()->orderBy('nama_kategori')->get();
@@ -62,10 +65,12 @@ class MenuController extends Controller
         ]);
     }
 
+    // Menyimpan menu baru setelah memastikan rekap stok hari ini tidak sedang terkunci.
     public function store(MenuRequest $request): RedirectResponse
     {
         /** @var PengelolaKantin $pengelola */
         $pengelola = auth('pengelola')->user();
+        // Cegah penambahan menu saat rekap stok harian Kantin Utama masih berjalan agar hitungan tetap akurat.
         if ($this->rekapHariIniBelumSelesai($pengelola)) {
             return back()->withInput()->with('error', 'Selesaikan hitungan stok setelah istirahat kedua sebelum menambah menu, agar uang penjualan hari ini tetap akurat.');
         }
@@ -100,6 +105,7 @@ class MenuController extends Controller
             ->with('success', "Menu \"{$data['nama_menu']}\" berhasil ditambahkan.");
     }
 
+    // Menampilkan form edit menu terotorisasi sambil tetap menyertakan pemasok lama jika masih terpasang.
     public function edit(Menu $menu): View
     {
         Gate::authorize('update', $menu);
@@ -120,6 +126,7 @@ class MenuController extends Controller
         ]);
     }
 
+    // Memperbarui data menu dengan mengunci harga, stok, dan pemasok selama rekap harian berlangsung.
     public function update(MenuRequest $request, Menu $menu): RedirectResponse
     {
         Gate::authorize('update', $menu);
@@ -163,6 +170,7 @@ class MenuController extends Controller
             ->with('success', "Menu \"{$menu->nama_menu}\" berhasil diperbarui.");
     }
 
+    // Menghapus menu hanya jika belum pernah masuk transaksi atau rekap stok demi menjaga riwayat.
     public function destroy(Menu $menu): RedirectResponse
     {
         Gate::authorize('delete', $menu);
@@ -186,6 +194,7 @@ class MenuController extends Controller
             ->with('success', "Menu \"{$nama}\" berhasil dihapus.");
     }
 
+    // Mengecek apakah Kantin Utama memiliki rekap stok hari ini yang belum selesai.
     protected function rekapHariIniBelumSelesai(PengelolaKantin $pengelola): bool
     {
         return $pengelola->kantin?->nama_kantin === 'Kantin Utama'

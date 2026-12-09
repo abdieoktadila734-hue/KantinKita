@@ -11,8 +11,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
+// Mengelola jadwal piket staf pengelola di masing-masing kantin.
 class JadwalPiketController extends Controller
 {
+    // Menampilkan daftar jadwal piket kantin pengelola dengan filter status dan rentang tanggal.
     public function index(Request $request): View
     {
         /** @var PengelolaKantin $pengelola */
@@ -48,6 +50,7 @@ class JadwalPiketController extends Controller
         ));
     }
 
+    // Menampilkan form tambah jadwal piket dengan daftar staf aktif di kantin pengelola.
     public function create(): View
     {
         /** @var PengelolaKantin $pengelola */
@@ -70,6 +73,7 @@ class JadwalPiketController extends Controller
         ]);
     }
 
+    // Menyimpan jadwal piket baru yang otomatis terikat ke kantin pengelola.
     public function store(JadwalPiketRequest $request): RedirectResponse
     {
         /** @var PengelolaKantin $pengelola */
@@ -83,6 +87,7 @@ class JadwalPiketController extends Controller
             ->with('success', 'Jadwal piket kantin berhasil ditambahkan.');
     }
 
+    // Menampilkan form edit jadwal piket setelah otorisasi kepemilikan kantin.
     public function edit(JadwalPiketKantin $jadwalPiket): View
     {
         Gate::authorize('update', $jadwalPiket);
@@ -101,6 +106,7 @@ class JadwalPiketController extends Controller
         ]);
     }
 
+    // Memperbarui data jadwal piket yang sudah terotorisasi.
     public function update(JadwalPiketRequest $request, JadwalPiketKantin $jadwalPiket): RedirectResponse
     {
         Gate::authorize('update', $jadwalPiket);
@@ -110,6 +116,7 @@ class JadwalPiketController extends Controller
             ->with('success', 'Jadwal piket kantin berhasil diperbarui.');
     }
 
+    // Menghapus jadwal piket setelah memastikan otorisasi kantin.
     public function destroy(JadwalPiketKantin $jadwalPiket): RedirectResponse
     {
         Gate::authorize('delete', $jadwalPiket);
