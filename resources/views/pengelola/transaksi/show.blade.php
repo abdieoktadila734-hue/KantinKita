@@ -56,6 +56,7 @@
                         x-data
                         @click="$dispatch('open-confirm', {
                             action: @js(route('pengelola.transaksi.batal', $transaksi)),
+                            method: 'POST',
                             title: 'Batalkan Transaksi?',
                             message: 'Stok semua menu pada transaksi ini akan dikembalikan secara otomatis. Tindakan ini tidak dapat dibatalkan.'
                         })"

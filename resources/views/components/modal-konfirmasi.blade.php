@@ -54,9 +54,7 @@
 
         <form :action="action" method="POST" @submit="submitting = true" class="mt-6 flex items-center justify-end gap-3">
             @csrf
-            @if (strtoupper($method) !== 'POST')
-                @method($method)
-            @endif
+            <input type="hidden" name="_method" :value="method" :disabled="method === 'POST'">
 
             <button
                 type="button"

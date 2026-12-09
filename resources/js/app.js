@@ -105,6 +105,7 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('confirmDialog', (config = {}) => ({
         open: false,
         action: '',
+        method: 'DELETE',
         customTitle: config.title || 'Konfirmasi Tindakan',
         customMessage: config.message || '',
         submitting: false,
@@ -112,6 +113,7 @@ document.addEventListener('alpine:init', () => {
 
         showModal(detail = {}) {
             this.action = detail.action || '';
+            this.method = detail.method || 'DELETE';
             this.customTitle = detail.title || config.title || this.customTitle;
             this.customMessage = detail.message || config.message || this.customMessage;
             this.submitting = false;
