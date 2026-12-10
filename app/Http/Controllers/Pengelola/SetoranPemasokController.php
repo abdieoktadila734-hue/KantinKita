@@ -28,8 +28,7 @@ class SetoranPemasokController extends Controller
         $search = $request->string('q')->trim()->toString();
         $status = $request->string('status')->toString();
         $pemasokId = $request->integer('pemasok_id') ?: null;
-        $dari = $request->string('dari')->toString();
-        $sampai = $request->string('sampai')->toString();
+        $tanggal = $request->string('tanggal')->toString();
         $sort = $request->string('sort')->toString();
         $dir = $request->string('dir')->toString();
 
@@ -39,7 +38,7 @@ class SetoranPemasokController extends Controller
             ->search($search)
             ->filterStatus($status)
             ->filterPemasok($pemasokId)
-            ->filterTanggal($dari ?: null, $sampai ?: null)
+            ->filterTanggal($tanggal ?: null, $tanggal ?: null)
             ->sortWithWhitelist($sort, $dir, [
                 'kode_setoran' => 'kode_setoran',
                 'tanggal_setor' => 'tanggal_setor',
@@ -57,8 +56,7 @@ class SetoranPemasokController extends Controller
             'search',
             'status',
             'pemasokId',
-            'dari',
-            'sampai'
+            'tanggal'
         ));
     }
 

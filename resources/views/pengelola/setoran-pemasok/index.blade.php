@@ -8,9 +8,6 @@
                 <x-button :href="route('pengelola.setoran-pemasok.export', array_merge(request()->query(), ['format' => 'excel']))" variant="secondary" size="sm">
                     Export Excel
                 </x-button>
-                <x-button :href="route('pengelola.setoran-pemasok.export', array_merge(request()->query(), ['format' => 'pdf']))" variant="secondary" size="sm">
-                    Export PDF
-                </x-button>
             @endif
             <x-button :href="route('pengelola.setoran-pemasok.create')">+ Terima Setoran</x-button>
         </x-slot:actions>
@@ -31,9 +28,8 @@
                     <option value="lunas" @selected($status === 'lunas')>Lunas</option>
                     <option value="belum_lunas" @selected($status === 'belum_lunas')>Belum Lunas</option>
                 </select>
-                <input type="date" name="dari" value="{{ $dari }}" class="min-h-[44px] px-3.5 rounded-xl bg-surface border border-line text-sm text-ink" />
                 <div class="flex gap-2">
-                    <input type="date" name="sampai" value="{{ $sampai }}" class="flex-1 min-w-0 min-h-[44px] px-3.5 rounded-xl bg-surface border border-line text-sm text-ink" />
+                    <input type="date" name="tanggal" value="{{ $tanggal }}" class="flex-1 min-w-0 min-h-[44px] px-3.5 rounded-xl bg-surface border border-line text-sm text-ink" />
                     <x-button type="submit">Filter</x-button>
                 </div>
             </form>

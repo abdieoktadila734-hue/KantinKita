@@ -24,11 +24,10 @@
                     <option value="hadir" @selected($status === 'hadir')>Hadir</option>
                     <option value="tidak_hadir" @selected($status === 'tidak_hadir')>Tidak Hadir</option>
                 </select>
-                <input type="date" name="dari" value="{{ $dari }}" class="min-h-[44px] px-3.5 rounded-xl bg-surface border border-line text-sm text-ink" />
-                <input type="date" name="sampai" value="{{ $sampai }}" class="min-h-[44px] px-3.5 rounded-xl bg-surface border border-line text-sm text-ink" />
+                <input type="date" name="tanggal" value="{{ $tanggal }}" class="min-h-[44px] px-3.5 rounded-xl bg-surface border border-line text-sm text-ink" />
                 <div class="flex gap-2">
                     <x-button type="submit" class="flex-1">Filter</x-button>
-                    @if ($search || $status || $dari || $sampai)
+                    @if ($search || $status || $tanggal)
                         <x-button :href="route('pengelola.jadwal-piket.index')" variant="ghost">Reset</x-button>
                     @endif
                 </div>

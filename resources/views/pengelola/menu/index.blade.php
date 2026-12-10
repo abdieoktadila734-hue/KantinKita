@@ -8,9 +8,6 @@
                 <x-button :href="route('pengelola.menu.export', array_merge(request()->query(), ['format' => 'excel']))" variant="secondary" size="sm">
                     Export Excel
                 </x-button>
-                <x-button :href="route('pengelola.menu.export', array_merge(request()->query(), ['format' => 'pdf']))" variant="secondary" size="sm">
-                    Export PDF
-                </x-button>
             @endif
             <x-button :href="route('pengelola.menu.create')">
                 + Tambah Menu

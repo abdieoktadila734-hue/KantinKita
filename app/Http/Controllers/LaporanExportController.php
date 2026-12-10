@@ -29,8 +29,9 @@ class LaporanExportController extends Controller
         $search = $request->string('q')->trim()->toString();
         $status = $request->string('status')->toString();
         $metode = $request->string('metode')->toString();
-        $dari = $request->string('dari')->toString();
-        $sampai = $request->string('sampai')->toString();
+        $tanggal = $request->string('tanggal')->toString();
+        $dari = $tanggal ?: $request->string('dari')->toString();
+        $sampai = $tanggal ?: $request->string('sampai')->toString();
 
         $base = TransaksiPenjualan::query()
             ->milikKantin($kantinId)
@@ -192,8 +193,9 @@ class LaporanExportController extends Controller
         $search = $request->string('q')->trim()->toString();
         $pemasokId = $request->integer('pemasok_id') ?: null;
         $status = $request->string('status')->toString();
-        $dari = $request->string('dari')->toString();
-        $sampai = $request->string('sampai')->toString();
+        $tanggal = $request->string('tanggal')->toString();
+        $dari = $tanggal ?: $request->string('dari')->toString();
+        $sampai = $tanggal ?: $request->string('sampai')->toString();
 
         $setoran = SetoranPemasok::query()
             ->with(['kantin', 'pemasok', 'bahanBaku'])

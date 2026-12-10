@@ -22,8 +22,7 @@ class JadwalPiketController extends Controller
 
         $search = $request->string('q')->trim()->toString();
         $status = $request->string('status')->toString();
-        $dari = $request->string('dari')->toString();
-        $sampai = $request->string('sampai')->toString();
+        $tanggal = $request->string('tanggal')->toString();
         $sort = $request->string('sort')->toString();
         $dir = $request->string('dir')->toString();
 
@@ -32,7 +31,7 @@ class JadwalPiketController extends Controller
             ->milikKantin($pengelola->kantin_id)
             ->search($search)
             ->filterStatus($status)
-            ->filterTanggal($dari ?: null, $sampai ?: null)
+            ->filterTanggal($tanggal ?: null, $tanggal ?: null)
             ->sortWithWhitelist($sort, $dir, [
                 'tanggal' => 'tanggal',
                 'jam_mulai' => 'jam_mulai',
@@ -45,8 +44,7 @@ class JadwalPiketController extends Controller
             'jadwalPiket',
             'search',
             'status',
-            'dari',
-            'sampai'
+            'tanggal'
         ));
     }
 
