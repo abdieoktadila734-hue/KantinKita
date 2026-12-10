@@ -6,11 +6,13 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class KasirRequest extends FormRequest
 {
+    // Cek apakah pengguna boleh mengirim data ini.
     public function authorize(): bool
     {
         return auth('pengelola')->check();
     }
 
+    // Tentukan isian dan format data yang harus dipenuhi.
     /**
      * @return array<string, mixed>
      */
@@ -25,6 +27,7 @@ class KasirRequest extends FormRequest
         ];
     }
 
+    // Siapkan pesan kalau isian belum sesuai.
     /**
      * @return array<string, string>
      */

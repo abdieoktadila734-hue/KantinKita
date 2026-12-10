@@ -8,11 +8,13 @@ use Illuminate\Validation\Rule;
 
 class JadwalPiketRequest extends FormRequest
 {
+    // Cek apakah pengguna boleh mengirim data ini.
     public function authorize(): bool
     {
         return auth('pengelola')->check();
     }
 
+    // Tentukan isian dan format data yang harus dipenuhi.
     /**
      * @return array<string, mixed>
      */
@@ -45,6 +47,7 @@ class JadwalPiketRequest extends FormRequest
         ];
     }
 
+    // Siapkan pesan kalau isian belum sesuai.
     /**
      * @return array<string, string>
      */
@@ -56,6 +59,7 @@ class JadwalPiketRequest extends FormRequest
         ];
     }
 
+    // Rapikan format jam supaya seragam sebelum disimpan.
     protected function normalizeTime(?string $time): string
     {
         if (! $time) {

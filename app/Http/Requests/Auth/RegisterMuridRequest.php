@@ -7,11 +7,13 @@ use Illuminate\Validation\Rule;
 
 class RegisterMuridRequest extends FormRequest
 {
+    // Cek apakah pengguna boleh mengirim data ini.
     public function authorize(): bool
     {
         return true;
     }
 
+    // Tentukan isian dan format data yang harus dipenuhi.
     /**
      * @return array<string, mixed>
      */
@@ -28,6 +30,7 @@ class RegisterMuridRequest extends FormRequest
         ];
     }
 
+    // Siapkan pesan kalau isian belum sesuai.
     /**
      * @return array<string, string>
      */

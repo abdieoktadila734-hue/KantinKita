@@ -32,6 +32,7 @@ class AdminController extends Controller
         return view('admin.admin.index', compact('admins', 'search'));
     }
 
+    // Siapkan form untuk menambah data.
     public function create(): View
     {
         return view('admin.admin.form', ['admin' => new Admin(), 'isEdit' => false]);
@@ -46,6 +47,7 @@ class AdminController extends Controller
             ->with('success', 'Akun admin baru berhasil ditambahkan.');
     }
 
+    // Ambil data yang dipilih untuk form ubah.
     public function edit(Admin $admin): View
     {
         return view('admin.admin.form', ['admin' => $admin, 'isEdit' => true]);

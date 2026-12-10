@@ -57,6 +57,7 @@ class PengelolaKantin extends Authenticatable
         return $this->hasMany(JadwalPiketKantin::class);
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         if (! $term) {
@@ -70,6 +71,7 @@ class PengelolaKantin extends Authenticatable
         });
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeFilterStatus(Builder $query, ?string $status): Builder
     {
         return in_array($status, ['aktif', 'nonaktif'], true)

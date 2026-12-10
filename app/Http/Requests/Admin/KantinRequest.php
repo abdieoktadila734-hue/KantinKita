@@ -7,11 +7,13 @@ use Illuminate\Validation\Rule;
 
 class KantinRequest extends FormRequest
 {
+    // Cek apakah pengguna boleh mengirim data ini.
     public function authorize(): bool
     {
         return auth('admin')->check();
     }
 
+    // Tentukan isian dan format data yang harus dipenuhi.
     /**
      * @return array<string, mixed>
      */
@@ -27,6 +29,7 @@ class KantinRequest extends FormRequest
         ];
     }
 
+    // Siapkan pesan kalau isian belum sesuai.
     /**
      * @return array<string, string>
      */

@@ -40,6 +40,7 @@ class PengelolaKantinController extends Controller
         return view('admin.pengelola-kantin.index', compact('pengelolas', 'kantins', 'search', 'kantinId', 'status'));
     }
 
+    // Siapkan form untuk menambah data.
     public function create(): View
     {
         $kantins = Kantin::query()->orderBy('nama_kantin')->get();
@@ -60,6 +61,7 @@ class PengelolaKantinController extends Controller
             ->with('success', "Pengelola {$pengelola->nama} berhasil ditambahkan.");
     }
 
+    // Ambil data yang dipilih untuk form ubah.
     public function edit(PengelolaKantin $pengelolaKantin): View
     {
         $kantins = Kantin::query()->orderBy('nama_kantin')->get();

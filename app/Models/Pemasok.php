@@ -48,6 +48,7 @@ class Pemasok extends Model
         return $this->hasMany(SetoranPemasok::class);
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         if (! $term) {
@@ -62,6 +63,7 @@ class Pemasok extends Model
         });
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeFilterStatus(Builder $query, ?string $status): Builder
     {
         return in_array($status, ['aktif', 'nonaktif'], true)

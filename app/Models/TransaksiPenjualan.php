@@ -54,16 +54,19 @@ class TransaksiPenjualan extends Model
         return $this->hasMany(DetailPenjualan::class);
     }
 
+    // Ubah total transaksi ke format rupiah.
     public function getTotalRupiahAttribute(): string
     {
         return rupiah($this->total_harga);
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeMilikMurid(Builder $query, int $muridId): Builder
     {
         return $query->where('murid_id', $muridId);
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         if (! $term) {
@@ -80,6 +83,7 @@ class TransaksiPenjualan extends Model
         });
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeFilterStatus(Builder $query, ?string $status): Builder
     {
         return in_array($status, ['pending', 'selesai', 'dibatalkan'], true)
@@ -87,6 +91,7 @@ class TransaksiPenjualan extends Model
             : $query;
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeFilterMetode(Builder $query, ?string $metode): Builder
     {
         return in_array($metode, ['tunai', 'saldo', 'qris'], true)
@@ -94,6 +99,7 @@ class TransaksiPenjualan extends Model
             : $query;
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeFilterTanggal(Builder $query, ?string $dari, ?string $sampai): Builder
     {
         if ($dari) {

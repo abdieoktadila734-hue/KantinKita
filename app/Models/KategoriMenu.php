@@ -22,6 +22,7 @@ class KategoriMenu extends Model
         return $this->hasMany(Menu::class);
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         if (! $term) {

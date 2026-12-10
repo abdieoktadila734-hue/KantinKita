@@ -44,6 +44,7 @@ class JadwalPiketController extends Controller
         return view('admin.jadwal-piket.index', compact('jadwalPiket', 'kantins', 'search', 'kantinId', 'status', 'dari', 'sampai'));
     }
 
+    // Siapkan form untuk menambah data.
     public function create(): View
     {
         $kantins = Kantin::query()->orderBy('nama_kantin')->get();
@@ -71,6 +72,7 @@ class JadwalPiketController extends Controller
             ->with('success', 'Jadwal piket berhasil ditambahkan.');
     }
 
+    // Ambil data yang dipilih untuk form ubah.
     public function edit(JadwalPiketKantin $jadwalPiket): View
     {
         $kantins = Kantin::query()->orderBy('nama_kantin')->get();

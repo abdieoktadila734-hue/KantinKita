@@ -40,6 +40,7 @@ class PengumumanKantin extends Model
         return $this->belongsTo(Kantin::class);
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeAktif(Builder $query): Builder
     {
         $hariIni = now()->toDateString();
@@ -53,6 +54,7 @@ class PengumumanKantin extends Model
             });
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         if (! $term) {
@@ -65,6 +67,7 @@ class PengumumanKantin extends Model
         });
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeFilterStatus(Builder $query, ?string $status): Builder
     {
         return in_array($status, ['draft', 'terbit', 'arsip'], true)

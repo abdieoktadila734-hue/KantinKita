@@ -35,6 +35,7 @@ class KantinController extends Controller
         return view('admin.kantin.index', compact('kantins', 'search', 'status'));
     }
 
+    // Siapkan form untuk menambah data.
     public function create(): View
     {
         return view('admin.kantin.form', [
@@ -52,6 +53,7 @@ class KantinController extends Controller
             ->with('success', "Kantin \"{$kantin->nama_kantin}\" berhasil ditambahkan.");
     }
 
+    // Ambil data yang dipilih untuk form ubah.
     public function edit(Kantin $kantin): View
     {
         return view('admin.kantin.form', ['kantin' => $kantin, 'isEdit' => true]);

@@ -242,6 +242,7 @@ class LaporanExportController extends Controller
     }
 
     // Kalau bukan admin, batasin datanya cuma buat kantin milik si pengelola aja.
+    // Tentukan kantin dan filter yang dipakai untuk laporan.
     /**
      * @return array{0: ?int, 1: ?PengelolaKantin}
      */
@@ -258,6 +259,7 @@ class LaporanExportController extends Controller
         return [$kantinId, null];
     }
 
+    // Ambil nama kantin untuk ditulis di laporan.
     protected function kantinLabel(?int $kantinId): string
     {
         if (! $kantinId) {
@@ -267,6 +269,7 @@ class LaporanExportController extends Controller
         return Kantin::query()->whereKey($kantinId)->value('nama_kantin') ?? 'Semua Kantin';
     }
 
+    // Buat tulisan periode tanggal untuk laporan.
     protected function periodeLabel(string $dari, string $sampai): string
     {
         if (! $dari && ! $sampai) {
@@ -276,6 +279,7 @@ class LaporanExportController extends Controller
         return ($dari ? tanggal_id($dari) : 'Awal').' — '.($sampai ? tanggal_id($sampai) : 'Sekarang');
     }
 
+    // Siapkan keterangan filter yang ikut ditampilkan di laporan.
     /**
      * @param  array<string, string>  $filters
      * @return array<string, string>
@@ -291,6 +295,7 @@ class LaporanExportController extends Controller
     }
 
     // Generate file download PDF (pakai nomor halaman) atau Excel sesuai format yang diminta.
+    // Buat file laporan lalu kirim sebagai unduhan.
     /**
      * @param  array<int, string>  $headings
      * @param  array<int, array<int, string|int|float|null>>  $rows

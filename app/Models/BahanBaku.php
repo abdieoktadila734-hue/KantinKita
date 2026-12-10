@@ -53,16 +53,19 @@ class BahanBaku extends Model
         return $this->hasMany(SetoranPemasok::class);
     }
 
+    // Cek apakah stok bahan sudah menyentuh batas minimum.
     public function isLowStock(): bool
     {
         return (float) $this->stok <= (float) $this->stok_minimum;
     }
 
+    // Tampilkan bahan yang stoknya sudah di bawah batas minimum.
     public function scopeHampirHabis(Builder $query): Builder
     {
         return $query->whereColumn('stok', '<=', 'stok_minimum');
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         if (! $term) {
@@ -75,6 +78,7 @@ class BahanBaku extends Model
         });
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeFilterPemasok(Builder $query, ?int $pemasokId): Builder
     {
         return $pemasokId ? $query->where('pemasok_id', $pemasokId) : $query;

@@ -111,6 +111,7 @@ class Kantin extends Model
         ];
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         if (! $term) {

@@ -32,6 +32,7 @@ class KategoriMenuController extends Controller
         return view('admin.kategori-menu.index', compact('kategoris', 'search'));
     }
 
+    // Siapkan form untuk menambah data.
     public function create(): View
     {
         return view('admin.kategori-menu.form', ['kategori' => new KategoriMenu(), 'isEdit' => false]);
@@ -46,6 +47,7 @@ class KategoriMenuController extends Controller
             ->with('success', "Kategori \"{$kategori->nama_kategori}\" berhasil ditambahkan.");
     }
 
+    // Ambil data yang dipilih untuk form ubah.
     public function edit(KategoriMenu $kategoriMenu): View
     {
         return view('admin.kategori-menu.form', ['kategori' => $kategoriMenu, 'isEdit' => true]);

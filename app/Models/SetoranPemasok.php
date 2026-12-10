@@ -51,11 +51,13 @@ class SetoranPemasok extends Model
         return $this->belongsTo(BahanBaku::class);
     }
 
+    // Ubah total transaksi ke format rupiah.
     public function getTotalRupiahAttribute(): string
     {
         return rupiah($this->total_harga);
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         if (! $term) {
@@ -69,6 +71,7 @@ class SetoranPemasok extends Model
         });
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeFilterStatus(Builder $query, ?string $status): Builder
     {
         return in_array($status, ['belum_lunas', 'lunas'], true)
@@ -76,11 +79,13 @@ class SetoranPemasok extends Model
             : $query;
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeFilterPemasok(Builder $query, ?int $pemasokId): Builder
     {
         return $pemasokId ? $query->where('pemasok_id', $pemasokId) : $query;
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeFilterTanggal(Builder $query, ?string $dari, ?string $sampai): Builder
     {
         if ($dari) {

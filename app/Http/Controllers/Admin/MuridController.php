@@ -37,6 +37,7 @@ class MuridController extends Controller
         return view('admin.murid.index', compact('murids', 'daftarKelas', 'search', 'kelas'));
     }
 
+    // Siapkan form untuk menambah data.
     public function create(): View
     {
         return view('admin.murid.form', ['murid' => new Murid(['jenis_kelamin' => 'L']), 'isEdit' => false]);
@@ -51,6 +52,7 @@ class MuridController extends Controller
             ->with('success', "Data murid {$murid->nama} berhasil ditambahkan.");
     }
 
+    // Ambil data yang dipilih untuk form ubah.
     public function edit(Murid $murid): View
     {
         return view('admin.murid.form', ['murid' => $murid, 'isEdit' => true]);

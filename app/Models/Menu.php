@@ -62,6 +62,7 @@ class Menu extends Model
         return $this->hasMany(DetailPenjualan::class);
     }
 
+    // Tentukan alamat foto menu yang bisa dibuka.
     public function getFotoUrlAttribute(): ?string
     {
         if (! $this->foto) {
@@ -75,11 +76,13 @@ class Menu extends Model
         return Storage::disk('public')->url($this->foto);
     }
 
+    // Ubah harga menu ke format rupiah.
     public function getHargaRupiahAttribute(): string
     {
         return rupiah($this->harga);
     }
 
+    // Cek apakah menu bisa dipesan sekarang.
     public function isAvailableToOrder(): bool
     {
         return $this->tersedia
@@ -87,6 +90,7 @@ class Menu extends Model
             && ($this->relationLoaded('kantin') ? $this->kantin?->isCurrentlyOpen() : true);
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         if (! $term) {
@@ -99,11 +103,13 @@ class Menu extends Model
         });
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeFilterKategori(Builder $query, ?int $kategoriId): Builder
     {
         return $kategoriId ? $query->where('kategori_menu_id', $kategoriId) : $query;
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeFilterTersedia(Builder $query, ?string $status): Builder
     {
         return match ($status) {

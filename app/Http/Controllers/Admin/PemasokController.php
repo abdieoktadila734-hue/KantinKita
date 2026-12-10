@@ -35,6 +35,7 @@ class PemasokController extends Controller
         return view('admin.pemasok.index', compact('pemasoks', 'search', 'status'));
     }
 
+    // Siapkan form untuk menambah data.
     public function create(): View
     {
         return view('admin.pemasok.form', ['pemasok' => new Pemasok(['status' => 'aktif']), 'isEdit' => false]);
@@ -49,6 +50,7 @@ class PemasokController extends Controller
             ->with('success', "Pemasok {$pemasok->nama_pemasok} berhasil ditambahkan.");
     }
 
+    // Ambil data yang dipilih untuk form ubah.
     public function edit(Pemasok $pemasok): View
     {
         return view('admin.pemasok.form', ['pemasok' => $pemasok, 'isEdit' => true]);

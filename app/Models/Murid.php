@@ -47,6 +47,7 @@ class Murid extends Authenticatable
         return $this->hasMany(TransaksiPenjualan::class);
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         if (! $term) {

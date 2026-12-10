@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 class FormatHelper
 {
     /**
-     * Format nominal angka menjadi format mata uang Rupiah ("Rp 12.500").
+     * Ubah angka menjadi tulisan rupiah.
      */
     public static function rupiah(float|int|string|null $angka, bool $denganDesimal = false): string
     {
@@ -23,7 +23,7 @@ class FormatHelper
     }
 
     /**
-     * Format tanggal ke format Indonesia yang nyaman dibaca.
+     * Tampilkan tanggal dengan format bahasa Indonesia.
      */
     public static function tanggal(CarbonInterface|string|null $tanggal, string $format = 'd M Y'): string
     {
@@ -37,7 +37,7 @@ class FormatHelper
     }
 
     /**
-     * Format angka jumlah/stok agar tidak menampilkan .00 jika bilangan bulat.
+     * Tampilkan angka tanpa desimal tambahan kalau nilainya bulat.
      */
     public static function angka(float|int|string|null $angka): string
     {

@@ -16,11 +16,13 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    // Arahkan pengguna ke halaman sesuai perannya.
     public function home(): RedirectResponse
     {
         return $this->redirectIfAuthenticated() ?? redirect()->route('login');
     }
 
+    // Tampilkan form masuk kalau pengguna belum login.
     public function showLogin(): View|RedirectResponse
     {
         if ($redirect = $this->redirectIfAuthenticated()) {
@@ -30,6 +32,7 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
+    // Cek data login dan batas percobaan, lalu arahkan pengguna sesuai perannya.
     public function login(LoginRequest $request): RedirectResponse
     {
         $identifier = trim($request->string('identifier')->toString());
@@ -95,6 +98,7 @@ class AuthController extends Controller
             ->with('success', 'Selamat datang kembali, '.$user->nama.'!');
     }
 
+    // Tampilkan form pendaftaran murid.
     public function showRegister(): View|RedirectResponse
     {
         if ($redirect = $this->redirectIfAuthenticated()) {
@@ -104,6 +108,7 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
+    // Buat akun murid setelah datanya lolos validasi.
     public function register(RegisterMuridRequest $request): RedirectResponse
     {
         // Daftar mandiri khusus buat Murid, beres daftar langsung login otomatis
@@ -125,6 +130,7 @@ class AuthController extends Controller
             ->with('success', 'Pendaftaran berhasil! Selamat datang di KantinKita, '.$murid->nama.'.');
     }
 
+    // Akhiri sesi login dari semua jenis akun.
     public function logout(Request $request): RedirectResponse
     {
         $this->logoutAllGuards();
@@ -135,6 +141,7 @@ class AuthController extends Controller
             ->with('info', 'Anda telah keluar dari sistem.');
     }
 
+    // Arahkan pengguna yang sudah login ke halaman utamanya.
     protected function redirectIfAuthenticated(): ?RedirectResponse
     {
         foreach (['admin', 'pengelola', 'murid'] as $guard) {
@@ -146,6 +153,7 @@ class AuthController extends Controller
         return null;
     }
 
+    // Pilih alamat dashboard berdasarkan peran pengguna.
     protected function dashboardRouteFor(string $role): string
     {
         return match ($role) {
@@ -155,6 +163,7 @@ class AuthController extends Controller
         };
     }
 
+    // Keluarkan pengguna dari semua jenis akun yang mungkin sedang aktif.
     protected function logoutAllGuards(): void
     {
         foreach (['admin', 'pengelola', 'murid', 'web'] as $guard) {
@@ -164,6 +173,7 @@ class AuthController extends Controller
         }
     }
 
+    // Buat kunci pembatas percobaan login dari peran dan identitas akun.
     protected function throttleKey(string $role, string $identifier, Request $request): string
     {
         return Str::transliterate(Str::lower($role.'|'.$identifier).'|'.$request->ip());

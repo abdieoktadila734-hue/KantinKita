@@ -8,11 +8,13 @@ use Illuminate\Validation\Rule;
 
 class SetoranPemasokRequest extends FormRequest
 {
+    // Cek apakah pengguna boleh mengirim data ini.
     public function authorize(): bool
     {
         return auth('pengelola')->check();
     }
 
+    // Tentukan isian dan format data yang harus dipenuhi.
     /**
      * @return array<string, mixed>
      */

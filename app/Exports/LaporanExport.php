@@ -16,6 +16,7 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 // Atur export laporan KantinKita ke Excel sekalian sama tampilan sheet-nya.
 class LaporanExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithTitle
 {
+    // Simpan data laporan yang nanti dipakai saat membuat file Excel.
     /**
      * @param  array<int, string>  $headings
      * @param  array<int, array<int, string|int|float|null>>  $rows

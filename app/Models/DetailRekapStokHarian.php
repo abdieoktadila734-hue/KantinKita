@@ -52,6 +52,7 @@ class DetailRekapStokHarian extends Model
         return $this->belongsTo(Pemasok::class);
     }
 
+    // Hitung menu yang terjual sebelum istirahat pertama.
     public function terjualSetelahIstirahatPertama(): int
     {
         if ($this->stok_setelah_istirahat_pertama === null) {
@@ -61,6 +62,7 @@ class DetailRekapStokHarian extends Model
         return $this->stok_awal + $this->tambahan_stok_pertama - $this->stok_setelah_istirahat_pertama;
     }
 
+    // Hitung menu yang terjual setelah istirahat kedua.
     public function terjualSetelahIstirahatKedua(): int
     {
         if ($this->stok_setelah_istirahat_kedua === null || $this->stok_setelah_istirahat_pertama === null) {
@@ -70,6 +72,7 @@ class DetailRekapStokHarian extends Model
         return $this->stok_setelah_istirahat_pertama + $this->tambahan_stok_kedua - $this->stok_setelah_istirahat_kedua;
     }
 
+    // Hitung omzet dari menu yang terjual.
     public function totalRupiahTerjual(): int
     {
         $hargaDalamSen = (int) round(((float) $this->harga_satuan) * 100);
@@ -78,6 +81,7 @@ class DetailRekapStokHarian extends Model
         return $hargaDalamSen * $jumlahTerjual;
     }
 
+    // Hitung bagian sekolah dalam satuan sen.
     public function bagianSekolahSen(): int
     {
         $totalSen = $this->totalRupiahTerjual();
@@ -92,6 +96,7 @@ class DetailRekapStokHarian extends Model
         return $bagianSekolahRupiah * 100;
     }
 
+    // Hitung bagian pemasok dalam satuan sen.
     public function bagianPemasokSen(): int
     {
         return $this->totalRupiahTerjual() - $this->bagianSekolahSen();

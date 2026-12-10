@@ -6,11 +6,13 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class LoginRequest extends FormRequest
 {
+    // Cek apakah pengguna boleh mengirim data ini.
     public function authorize(): bool
     {
         return true;
     }
 
+    // Tentukan isian dan format data yang harus dipenuhi.
     /**
      * @return array<string, mixed>
      */
@@ -23,6 +25,7 @@ class LoginRequest extends FormRequest
         ];
     }
 
+    // Siapkan pesan kalau isian belum sesuai.
     /**
      * @return array<string, string>
      */

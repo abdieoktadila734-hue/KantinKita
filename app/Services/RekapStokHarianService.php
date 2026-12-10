@@ -21,7 +21,7 @@ class RekapStokHarianService
         $this->pastikanKantinUtama($pengelola->kantin_id);
 
         return DB::transaction(function () use ($pengelola, $stok): RekapStokHarian {
-            // Serialize starting a count against a cashier sale for the same canteen.
+            // Kunci kantin supaya hitungan stok tidak mulai barengan dengan transaksi kasir.
             Kantin::query()->whereKey($pengelola->kantin_id)->lockForUpdate()->firstOrFail();
             $tanggal = now('Asia/Jakarta')->toDateString();
             if (RekapStokHarian::query()->where('kantin_id', $pengelola->kantin_id)->whereDate('tanggal', $tanggal)->exists()) {
@@ -53,7 +53,7 @@ class RekapStokHarianService
                     throw new DomainException("Atur bagian sekolah untuk pemasok {$menu->pemasok?->nama_pemasok} sebelum memulai hitungan stok.");
                 }
 
-                // Carry yesterday's unsold items forward, then add today's incoming stock.
+                // Sisa stok kemarin tetap dihitung, lalu stok baru hari ini ditambahkan.
                 $jumlah = (int) $menu->stok + $stok[$menu->id];
                 $menu->update(['stok' => $jumlah]);
                 $rekap->detail()->create([
@@ -71,7 +71,7 @@ class RekapStokHarianService
         });
     }
 
-    // Catat sisa stok sama tambahan barang setelah jam istirahat pertama.
+    // Simpan stok tersisa dan stok tambahan setelah istirahat pertama.
     /**
      * @param array<string|int, int|string> $stok
      * @param array<string|int, int|string> $tambahan
@@ -85,7 +85,7 @@ class RekapStokHarianService
         return $this->catatHitungan($pengelola, $rekap, $stok, $tambahan, 'menunggu_istirahat_pertama');
     }
 
-    // Catat sisa akhir setelah istirahat kedua sekaligus hitung bagi hasil ke pemasok.
+    // Simpan hitungan akhir lalu hitung penjualan dan bagi hasil pemasok.
     /**
      * @param array<string|int, int|string> $stok
      * @param array<string|int, int|string> $tambahan
@@ -105,7 +105,7 @@ class RekapStokHarianService
         $this->pastikanKantinUtama($pengelola->kantin_id);
 
         DB::transaction(function () use ($pengelola, $rekap, $tahap): void {
-            // Keep cash sales from racing with stock restoration during a reopen.
+            // Kunci kantin supaya pengembalian stok tidak bentrok dengan transaksi kasir.
             Kantin::query()->whereKey($pengelola->kantin_id)->lockForUpdate()->firstOrFail();
             $terkunci = RekapStokHarian::query()->whereKey($rekap->id)->lockForUpdate()->firstOrFail();
             if ((int) $terkunci->kantin_id !== (int) $pengelola->kantin_id) {

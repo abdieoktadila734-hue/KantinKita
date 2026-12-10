@@ -38,6 +38,7 @@ class Admin extends Authenticatable
         return $this->hasMany(PengumumanKantin::class);
     }
 
+    // Atur filter data sesuai pilihan yang dipilih.
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         if (! $term) {

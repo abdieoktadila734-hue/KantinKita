@@ -30,7 +30,7 @@ class TransaksiService
         $normalizedItems = $this->normalizeItems($items);
 
         return DB::transaction(function () use ($pengelola, $normalizedItems, $catatan): TransaksiPenjualan {
-            // Serialize sales against stock-count start/reopen operations.
+            // Kunci kantin dulu supaya transaksi kasir tidak barengan dengan hitungan stok.
             Kantin::query()->whereKey($pengelola->kantin_id)->lockForUpdate()->firstOrFail();
 
             // Tolak transaksi kasir kalau rekap stok harian lagi jalan, biar omzet gak dobel.
@@ -60,8 +60,7 @@ class TransaksiService
                 throw new DomainException('Menu tidak ditemukan atau bukan milik kantin Anda.');
             }
 
-            // Use integer cents for arithmetic so summing several menu prices
-            // cannot introduce floating point rounding errors.
+            // Pakai satuan sen saat menjumlahkan harga supaya hasilnya tetap pas.
             $totalHargaSen = 0;
             $detailRows = [];
 
@@ -127,7 +126,7 @@ class TransaksiService
     public function batalkanTransaksi(TransaksiPenjualan $transaksi, ?string $alasan = null): TransaksiPenjualan
     {
         return DB::transaction(function () use ($transaksi, $alasan): TransaksiPenjualan {
-            // Serialize stock restoration against an active stock count.
+            // Kunci kantin dulu supaya pengembalian stok tidak bentrok dengan hitungan stok.
             Kantin::query()->whereKey($transaksi->kantin_id)->lockForUpdate()->firstOrFail();
             // Gak boleh batalin transaksi kalau rekap stok harian lagi jalan.
             $rekapBerjalan = RekapStokHarian::query()

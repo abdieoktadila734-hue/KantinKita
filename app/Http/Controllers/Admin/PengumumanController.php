@@ -41,6 +41,7 @@ class PengumumanController extends Controller
         return view('admin.pengumuman.index', compact('pengumuman', 'kantins', 'search', 'status', 'kantinId'));
     }
 
+    // Siapkan form untuk menambah data.
     public function create(): View
     {
         $kantins = Kantin::query()->orderBy('nama_kantin')->get();
@@ -64,6 +65,7 @@ class PengumumanController extends Controller
             ->with('success', 'Pengumuman kantin berhasil disimpan.');
     }
 
+    // Ambil data yang dipilih untuk form ubah.
     public function edit(PengumumanKantin $pengumuman): View
     {
         $kantins = Kantin::query()->orderBy('nama_kantin')->get();
