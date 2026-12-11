@@ -300,6 +300,152 @@ class RekapStokHarianService
         return $normalized;
     }
 
+    // Save or update a finalized daily stock recap for a specific date.
+    /**
+     * @param  array<int|string, array{stok_awal: int|string, stok_akhir: int|string}>  $items
+     */
+    public function simpanRekapHarian(
+        PengelolaKantin $pengelola,
+        string $tanggal,
+        array $items,
+        float|int|string $uangDiterima,
+        ?string $catatan = null,
+        ?RekapStokHarian $rekapEdit = null
+    ): RekapStokHarian {
+        $this->pastikanKantinUtama($pengelola->kantin_id);
+
+        return DB::transaction(function () use ($pengelola, $tanggal, $items, $uangDiterima, $catatan, $rekapEdit): RekapStokHarian {
+            Kantin::query()->whereKey($pengelola->kantin_id)->lockForUpdate()->firstOrFail();
+
+            $existing = RekapStokHarian::query()
+                ->where('kantin_id', $pengelola->kantin_id)
+                ->whereDate('tanggal', $tanggal)
+                ->lockForUpdate()
+                ->first();
+
+            if ($existing && (! $rekapEdit || (int) $existing->id !== (int) $rekapEdit->id)) {
+                throw new DomainException('Rekap untuk tanggal ini sudah disimpan.');
+            }
+
+            if ($existing) {
+                if ($existing->diterima_admin_pada) {
+                    throw new DomainException('Rekap tidak dapat diubah karena uang sudah diterima oleh admin.');
+                }
+                if ($existing->pembayaranPemasok()->whereNotNull('dibayar_pada')->exists()) {
+                    throw new DomainException('Rekap tidak dapat diubah karena pembayaran pemasok sudah dicatat.');
+                }
+            }
+
+            $menus = Menu::query()
+                ->with('pemasok')
+                ->where('kantin_id', $pengelola->kantin_id)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            if ($menus->isEmpty()) {
+                throw new DomainException('Belum ada produk di Kantin Utama untuk direkap.');
+            }
+
+            $calculator = new RekapStokCalculator();
+            $normalizedItems = [];
+
+            foreach ($menus as $menu) {
+                $key = (string) $menu->id;
+                if (! array_key_exists($key, $items)) {
+                    throw new DomainException("Isi stok untuk semua produk terlebih dahulu ({$menu->nama_menu} belum diisi).");
+                }
+
+                $stokAwal = (int) ($items[$key]['stok_awal'] ?? -1);
+                $stokAkhir = (int) ($items[$key]['stok_akhir'] ?? -1);
+                if ($stokAwal < 0 || $stokAkhir < 0) {
+                    throw new DomainException("Stok {$menu->nama_menu} tidak boleh bernilai negatif.");
+                }
+                if ($stokAkhir > $stokAwal) {
+                    throw new DomainException("Stok akhir {$menu->nama_menu} tidak boleh lebih besar dari stok awal.");
+                }
+                if ($menu->pemasok_id && $menu->pemasok?->persentase_sekolah === null) {
+                    throw new DomainException("Atur bagian sekolah untuk pemasok {$menu->pemasok?->nama_pemasok} terlebih dahulu.");
+                }
+
+                $normalizedItems[$menu->id] = [
+                    'stok_awal' => $stokAwal,
+                    'stok_akhir' => $stokAkhir,
+                    'harga' => (float) $menu->harga,
+                ];
+            }
+
+            $summary = $calculator->calculateSummary($normalizedItems, $uangDiterima);
+            $isToday = $tanggal === now('Asia/Jakarta')->toDateString();
+            $now = now();
+
+            if ($existing) {
+                $existing->detail()->delete();
+                $existing->pembayaranPemasok()->delete();
+                $rekap = $existing;
+            } else {
+                $rekap = RekapStokHarian::create([
+                    'kantin_id' => $pengelola->kantin_id,
+                    'pengelola_kantin_id' => $pengelola->id,
+                    'tanggal' => $tanggal,
+                    'status' => 'selesai',
+                    'stok_awal_dicatat_pada' => $now,
+                    'istirahat_pertama_dicatat_pada' => $now,
+                    'istirahat_kedua_dicatat_pada' => $now,
+                ]);
+            }
+
+            foreach ($menus as $menu) {
+                $entry = $normalizedItems[$menu->id];
+                $rekap->detail()->create([
+                    'menu_id' => $menu->id,
+                    'pemasok_id' => $menu->pemasok_id,
+                    'nama_menu' => $menu->nama_menu,
+                    'nama_pemasok' => $menu->pemasok?->nama_pemasok,
+                    'harga_satuan' => $menu->harga,
+                    'persentase_sekolah' => $menu->pemasok?->persentase_sekolah,
+                    'stok_awal' => $entry['stok_awal'],
+                    'tambahan_stok_pertama' => 0,
+                    'stok_setelah_istirahat_pertama' => $entry['stok_akhir'],
+                    'tambahan_stok_kedua' => 0,
+                    'stok_setelah_istirahat_kedua' => $entry['stok_akhir'],
+                ]);
+
+                if ($isToday) {
+                    $menu->update(['stok' => $entry['stok_akhir']]);
+                }
+            }
+
+            $rekap->load('detail');
+            $pembagian = $this->hitungPembagian($rekap->detail);
+
+            $rekap->update([
+                'pengelola_kantin_id' => $pengelola->id,
+                'status' => 'selesai',
+                'stok_awal_dicatat_pada' => $rekap->stok_awal_dicatat_pada ?? $now,
+                'istirahat_pertama_dicatat_pada' => $rekap->istirahat_pertama_dicatat_pada ?? $now,
+                'istirahat_kedua_dicatat_pada' => $now,
+                'total_penjualan' => $summary['total_pendapatan_seharusnya'],
+                'total_bagian_sekolah' => $pembagian['bagian_sekolah_sen'] / 100,
+                'uang_diterima' => $summary['uang_diterima'],
+                'selisih' => $summary['selisih'],
+                'catatan' => $catatan !== null && trim($catatan) !== '' ? trim($catatan) : null,
+            ]);
+
+            foreach ($pembagian['pemasok'] as $pemasokId => $nominal) {
+                $rekap->pembayaranPemasok()->create([
+                    'pemasok_id' => $pemasokId,
+                    'nama_pemasok' => $nominal['nama_pemasok'],
+                    'total_penjualan' => $nominal['total_penjualan_sen'] / 100,
+                    'bagian_sekolah' => $nominal['bagian_sekolah_sen'] / 100,
+                    'bagian_pemasok' => $nominal['bagian_pemasok_sen'] / 100,
+                ]);
+            }
+
+            return $rekap->load(['detail', 'pembayaranPemasok']);
+        });
+    }
+
     // Pastiin fitur rekap stok harian ini cuma bisa dipakai sama Kantin Utama.
     protected function pastikanKantinUtama(int $kantinId): void
     {

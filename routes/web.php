@@ -51,6 +51,7 @@ Route::middleware('role:murid')->prefix('murid')->name('murid.')->group(function
 Route::middleware('role:pengelola')->prefix('pengelola')->name('pengelola.')->group(function (): void {
     Route::get('/dashboard', [PengelolaDashboardController::class, 'index'])->name('dashboard');
     Route::get('/rekap-stok', [PengelolaRekapStokController::class, 'index'])->name('rekap-stok.index');
+    Route::post('/rekap-stok/simpan', [PengelolaRekapStokController::class, 'simpan'])->name('rekap-stok.simpan');
     Route::post('/rekap-stok', [PengelolaRekapStokController::class, 'mulai'])->name('rekap-stok.mulai');
     Route::post('/rekap-stok/{rekap}/istirahat-pertama', [PengelolaRekapStokController::class, 'istirahatPertama'])->name('rekap-stok.istirahat-pertama');
     Route::post('/rekap-stok/{rekap}/istirahat-kedua', [PengelolaRekapStokController::class, 'istirahatKedua'])->name('rekap-stok.istirahat-kedua');

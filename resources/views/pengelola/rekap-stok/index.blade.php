@@ -1,113 +1,443 @@
-<x-layouts.dashboard title="Hitung Stok Kantin Utama">
-    <x-page-header
-        title="Hitung Stok Kantin Utama"
-        subtitle="Catat jumlah makanan sebelum dan sesudah dua waktu istirahat. Siswa melihat stok terbaru, dan sistem menghitung uang hasil penjualan."
-    />
+<x-layouts.dashboard title="Hitung Rekap Stok Harian">
+    <div
+        x-data="dailyStockRecap({
+            kantinId: {{ (int) $pengelola->kantin_id }},
+            tanggal: @js($tanggal),
+            today: @js($today),
+            isFinalized: @js($isFinalized),
+            canEdit: @js($canEdit),
+            rekapId: @js($rekap?->id),
+            products: @js($productsPayload),
+            savedItems: @js($savedItemsPayload),
+            savedUangDiterima: @js($rekap?->uang_diterima !== null ? (float) $rekap->uang_diterima : null),
+            savedCatatan: @js($rekap?->catatan ?? ''),
+            hasPreviousSuggestion: @js($hasPreviousSuggestion),
+            baseUrl: @js(route('pengelola.rekap-stok.index')),
+        })"
+        class="space-y-6"
+    >
+        {{-- Top Header + Prominent Recap Date & Date Picker --}}
+        <div class="rounded-2xl border border-[#E5E7EB] dark:border-[#2E3035] bg-[#FCFBF9] dark:bg-[#1B1C1F] shadow-sm p-5 sm:p-6">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-display font-bold tracking-tight text-[#1F2937] dark:text-[#F3F4F6]">
+                        Hitung Rekap Stok Harian
+                    </h1>
+                    <p class="mt-1.5 text-base font-semibold text-[#0F766E] dark:text-[#5EEAD4]" data-testid="recap-date-display">
+                        {{ $tanggalFormatted }}
+                    </p>
+                </div>
 
-    <div class="mb-6 rounded-2xl border border-info/30 bg-info-soft p-4 sm:p-5 text-sm text-ink-body">
-        <p class="font-semibold text-ink">Alur singkat</p>
-        <p class="mt-1 text-ink-secondary">Hitung sebelum istirahat pertama, layani siswa tanpa membuka web, lalu masukkan stok tersisa setelah istirahat pertama. Ulangi hitungan setelah istirahat kedua. Jumlah terjual dihitung dari selisih stok dan harga yang tersimpan.</p>
-        <p class="mt-2 font-semibold text-info">Kasir web dikunci selama rekap berjalan agar transaksi tidak terhitung dua kali.</p>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                    <label for="tanggal-rekap" class="text-sm font-semibold text-[#374151] dark:text-[#D1D5DB] whitespace-nowrap">
+                        Tanggal Rekap
+                    </label>
+                    <input
+                        id="tanggal-rekap"
+                        type="date"
+                        value="{{ $tanggal }}"
+                        max="{{ $today }}"
+                        @change="onDateChange($event)"
+                        class="min-h-11 px-3.5 rounded-xl bg-[#F7F8FA] dark:bg-[#18191C] border border-[#D1D5DB] dark:border-[#374151] text-sm font-medium text-[#1F2937] dark:text-[#F3F4F6] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/35 focus:border-[#0F766E] transition-colors duration-150"
+                    />
+                </div>
+            </div>
+
+            {{-- Stepper indicator --}}
+            <div class="mt-5 pt-4 border-t border-[#E5E7EB] dark:border-[#2E3035] flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm">
+                <span
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full font-semibold transition-colors duration-150"
+                    :class="step === 'table' ? 'bg-[#0F766E] text-[#F9FAFB]' : 'bg-[#F3F4F6] dark:bg-[#26282D] text-[#4B5563] dark:text-[#9CA3AF]'"
+                >
+                    <span>1</span>
+                    <span>Daftar Produk</span>
+                </span>
+                <span class="text-[#9CA3AF]" aria-hidden="true">→</span>
+                <span
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full font-semibold transition-colors duration-150"
+                    :class="step === 'detail' ? 'bg-[#0F766E] text-[#F9FAFB]' : 'bg-[#F3F4F6] dark:bg-[#26282D] text-[#4B5563] dark:text-[#9CA3AF]'"
+                >
+                    <span>2</span>
+                    <span>Detail Produk</span>
+                </span>
+                <span class="text-[#9CA3AF]" aria-hidden="true">→</span>
+                <span
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full font-semibold transition-colors duration-150"
+                    :class="step === 'summary' ? 'bg-[#0F766E] text-[#F9FAFB]' : 'bg-[#F3F4F6] dark:bg-[#26282D] text-[#4B5563] dark:text-[#9CA3AF]'"
+                >
+                    <span>3</span>
+                    <span>Hitung Semua</span>
+                </span>
+            </div>
+        </div>
+
+        {{-- Validation / Server Flash Errors --}}
+        @if ($errors->any())
+            <div class="rounded-2xl border border-[#FECACA] dark:border-[#991B1B] bg-[#FEF2F2] dark:bg-[#7F1D1D]/30 p-4 text-sm text-[#991B1B] dark:text-[#FCA5A5]">
+                <p class="font-semibold">Periksa kembali isian Anda:</p>
+                <ul class="mt-1 list-disc list-inside space-y-0.5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @include('pengelola.rekap-stok._step-table')
+        @include('pengelola.rekap-stok._step-detail')
+        @include('pengelola.rekap-stok._step-summary')
     </div>
 
-    @if (! $rekap)
-        <section class="rounded-3xl bg-surface border border-line shadow-card overflow-hidden">
-            <div class="p-5 sm:p-6 border-b border-line bg-surface-muted/40">
-                <p class="text-xs font-bold uppercase tracking-wider text-brand">Langkah 1 dari 3</p>
-                <h2 class="mt-1 text-xl font-display font-bold text-ink">Hitung stok sebelum istirahat pertama</h2>
-                <p class="mt-1 text-sm text-ink-secondary">Sisa stok kemarin tetap tersedia untuk dijual. Masukkan jumlah stok baru yang datang hari ini; sistem akan menambahkannya ke sisa stok. Isi 0 jika tidak ada stok baru.</p>
-                <p class="mt-1 text-sm text-ink-secondary">Tanggal {{ tanggal_id($tanggal, 'd F Y') }} · {{ $menus->count() }} menu · Pastikan semua jumlah sesuai stok fisik.</p>
-            </div>
+    @push('scripts')
+        <script>
+            function dailyStockRecap(config) {
+                const storageKey = `kantinkita_rekap_draft_${config.kantinId}_${config.tanggal}`;
 
-            @if ($menus->isEmpty())
-                <div class="p-6">
-                    <x-empty-state title="Belum ada menu Kantin Utama" description="Tambahkan menu terlebih dahulu agar hitungan stok dapat dimulai." />
-                </div>
-            @else
-                <form action="{{ route('pengelola.rekap-stok.mulai') }}" method="POST">
-                    @csrf
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left text-sm">
-                            <thead class="bg-surface-muted/60 text-xs uppercase tracking-wider text-ink-secondary">
-                                <tr><th class="px-5 py-3">Menu</th><th class="px-5 py-3">Harga</th><th class="px-5 py-3">Stok baru masuk hari ini</th></tr>
-                            </thead>
-                            <tbody class="divide-y divide-line">
-                                @foreach ($menus as $menu)
-                                    <tr>
-                                        <td class="px-5 py-4 font-semibold text-ink">{{ $menu->nama_menu }} <span class="block text-xs font-normal text-ink-muted">{{ $menu->tersedia ? 'Ditampilkan ke siswa' : 'Tidak ditampilkan ke siswa' }}{{ $menu->pemasok ? ' · Titipan: '.$menu->pemasok->nama_pemasok : ' · Milik kantin' }}</span></td>
-                                        <td class="px-5 py-4 whitespace-nowrap text-ink-secondary">{{ rupiah($menu->harga) }}</td>
-                                        <td class="px-5 py-3 w-44">
-                                            <label class="sr-only" for="stok-{{ $menu->id }}">Stok baru yang masuk untuk {{ $menu->nama_menu }}</label>
-                                            <span class="mb-1 block text-xs text-ink-secondary">Sisa yang dibawa: {{ $menu->stok }}</span>
-                                            <input id="stok-{{ $menu->id }}" name="stok[{{ $menu->id }}]" type="number" min="0" step="1" value="{{ old('stok.'.$menu->id) }}" placeholder="Jumlah stok baru" required inputmode="numeric" class="w-full min-h-11 px-3.5 rounded-xl bg-surface border border-line text-ink tabular-nums focus:border-brand" />
-                                            @error('stok.'.$menu->id)<span class="mt-1 block text-xs text-danger">{{ $message }}</span>@enderror
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="p-5 border-t border-line flex justify-end">
-                        <x-button type="submit">Simpan stok awal</x-button>
-                    </div>
-                </form>
-            @endif
-        </section>
-    @elseif ($rekap->status === 'menunggu_istirahat_pertama')
-        <section class="rounded-3xl bg-surface border border-line shadow-card overflow-hidden">
-            <div class="p-5 sm:p-6 border-b border-line bg-surface-muted/40">
-                <p class="text-xs font-bold uppercase tracking-wider text-brand">Langkah 2 dari 3</p>
-                <h2 class="mt-1 text-xl font-display font-bold text-ink">Masukkan stok setelah istirahat pertama</h2>
-                <p class="mt-1 text-sm text-ink-secondary">Siswa melihat stok awal yang baru dicatat. Masukkan jumlah fisik yang tersisa sekarang.</p>
-            </div>
-            @include('pengelola.rekap-stok._form-hitungan', ['tahap' => 'pertama'])
-        </section>
-    @elseif ($rekap->status === 'menunggu_istirahat_kedua')
-        <section class="rounded-3xl bg-surface border border-line shadow-card overflow-hidden">
-            <div class="p-5 sm:p-6 border-b border-line bg-surface-muted/40">
-                <p class="text-xs font-bold uppercase tracking-wider text-brand">Langkah 3 dari 3</p>
-                <h2 class="mt-1 text-xl font-display font-bold text-ink">Masukkan stok setelah istirahat kedua</h2>
-                <p class="mt-1 text-sm text-ink-secondary">Hitungan ini menutup rekap hari ini. Sistem lalu menghitung jumlah terjual dan uang tunai yang perlu diserahkan kepada admin.</p>
-            </div>
-            @include('pengelola.rekap-stok._form-hitungan', ['tahap' => 'kedua'])
-        </section>
-        <form action="{{ route('pengelola.rekap-stok.ulangi', $rekap) }}" method="POST" class="mt-4">
-            @csrf
-            @method('PATCH')
-            <input type="hidden" name="tahap" value="pertama">
-            <x-button type="submit" variant="secondary">Ulangi hitungan istirahat pertama</x-button>
-        </form>
-    @else
-        <section class="rounded-3xl border border-success/30 bg-success-soft p-5 sm:p-7 shadow-card">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <p class="text-xs font-bold uppercase tracking-wider text-success">Hitungan selesai</p>
-                    <h2 class="mt-1 text-xl font-display font-bold text-ink">Rekap {{ tanggal_id($rekap->tanggal, 'd F Y') }}</h2>
-                    <p class="mt-1 text-sm text-ink-secondary">Admin dapat melihat rincian dan mencatat penerimaan uang fisik.</p>
-                </div>
-                <div class="rounded-2xl bg-surface border border-line px-5 py-4">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Total uang untuk admin</p>
-                    <p class="mt-1 text-2xl font-display font-bold text-brand tabular-nums">{{ rupiah($rekap->total_penjualan) }}</p>
-                    <p class="mt-1 text-xs text-ink-muted">Sekolah {{ rupiah($rekap->total_bagian_sekolah) }} · Pemasok {{ rupiah(max(0, (float) $rekap->total_penjualan - (float) $rekap->total_bagian_sekolah)) }}</p>
-                </div>
-            </div>
-        </section>
+                return {
+                    kantinId: config.kantinId,
+                    tanggal: config.tanggal,
+                    today: config.today,
+                    isFinalized: config.isFinalized,
+                    canEdit: config.canEdit,
+                    rekapId: config.rekapId,
+                    products: config.products || [],
+                    hasPreviousSuggestion: config.hasPreviousSuggestion,
+                    baseUrl: config.baseUrl,
 
-        <div class="mt-6">
-            <x-data-table>
-                <x-slot:head><tr><th class="px-4 py-3.5">Menu</th><th class="px-4 py-3.5 text-right">Terjual istirahat 1</th><th class="px-4 py-3.5 text-right">Terjual istirahat 2</th><th class="px-4 py-3.5 text-right">Subtotal</th></tr></x-slot:head>
-                @foreach ($rekap->detail as $baris)
-                    <tr><td class="px-4 py-3.5 font-semibold text-ink">{{ $baris->nama_menu }}</td><td class="px-4 py-3.5 text-right tabular-nums">{{ number_format($baris->terjualSetelahIstirahatPertama(), 0, ',', '.') }}</td><td class="px-4 py-3.5 text-right tabular-nums">{{ number_format($baris->terjualSetelahIstirahatKedua(), 0, ',', '.') }}</td><td class="px-4 py-3.5 text-right font-semibold text-ink tabular-nums">{{ rupiah($baris->totalRupiahTerjual() / 100) }}</td></tr>
-                @endforeach
-            </x-data-table>
-        </div>
-        @if ($bisaUlangiKedua)
-            <form action="{{ route('pengelola.rekap-stok.ulangi', $rekap) }}" method="POST" class="mt-4">
-                @csrf
-                @method('PATCH')
-                <input type="hidden" name="tahap" value="kedua">
-                <x-button type="submit" variant="secondary">Ulangi hitungan istirahat kedua</x-button>
-            </form>
-        @endif
-    @endif
+                    isEditing: false,
+                    step: config.isFinalized ? 'summary' : 'table',
+                    searchQuery: '',
+                    entries: {},
+                    activeProduct: null,
+                    detailForm: { stok_awal: '', stok_akhir: '' },
+                    detailErrors: { stok_awal: '', stok_akhir: '' },
+                    uangDiterimaDisplay: '',
+                    uangDiterimaNumeric: null,
+                    uangDiterimaError: '',
+                    catatan: config.savedCatatan || '',
+                    hasUnsavedChanges: false,
+
+                    init() {
+                        if (this.isFinalized) {
+                            this.loadSavedIntoState();
+                            return;
+                        }
+
+                        try {
+                            const raw = sessionStorage.getItem(storageKey);
+                            if (raw) {
+                                const parsed = JSON.parse(raw);
+                                if (parsed && typeof parsed === 'object') {
+                                    this.entries = parsed.entries || {};
+                                    this.catatan = parsed.catatan || '';
+                                    if (parsed.uangDiterimaNumeric !== null && parsed.uangDiterimaNumeric !== undefined) {
+                                        this.setUangDiterima(parsed.uangDiterimaNumeric);
+                                    }
+                                    if (parsed.step === 'summary' && this.allFilled) {
+                                        this.step = 'summary';
+                                    }
+                                    this.hasUnsavedChanges = Object.keys(this.entries).length > 0;
+                                }
+                            }
+                        } catch (e) {
+                            // Ignore malformed sessionStorage draft
+                        }
+                    },
+
+                    loadSavedIntoState() {
+                        const saved = config.savedItems || {};
+                        const nextEntries = {};
+                        this.products.forEach((p) => {
+                            if (saved[p.id]) {
+                                nextEntries[p.id] = {
+                                    stok_awal: Number(saved[p.id].stok_awal),
+                                    stok_akhir: Number(saved[p.id].stok_akhir),
+                                };
+                            }
+                        });
+                        this.entries = nextEntries;
+                        this.catatan = config.savedCatatan || '';
+                        if (config.savedUangDiterima !== null && config.savedUangDiterima !== undefined) {
+                            this.setUangDiterima(Math.round(Number(config.savedUangDiterima)));
+                        } else {
+                            this.uangDiterimaDisplay = '';
+                            this.uangDiterimaNumeric = null;
+                        }
+                    },
+
+                    persistDraft() {
+                        if (this.isFinalized && !this.isEditing) return;
+                        try {
+                            sessionStorage.setItem(storageKey, JSON.stringify({
+                                entries: this.entries,
+                                uangDiterimaNumeric: this.uangDiterimaNumeric,
+                                catatan: this.catatan,
+                                step: this.step === 'summary' ? 'summary' : 'table',
+                            }));
+                        } catch (e) {
+                            // Ignore storage quota errors
+                        }
+                    },
+
+                    clearDraft() {
+                        try {
+                            sessionStorage.removeItem(storageKey);
+                        } catch (e) {}
+                    },
+
+                    get filteredProducts() {
+                        if (!this.searchQuery) return this.products;
+                        const q = this.searchQuery.toLowerCase();
+                        return this.products.filter((p) => p.nama_menu.toLowerCase().includes(q));
+                    },
+
+                    isFilled(productId) {
+                        const item = this.entries[productId];
+                        return item !== undefined && item !== null && item.stok_awal !== '' && item.stok_akhir !== '';
+                    },
+
+                    get filledCount() {
+                        return this.products.filter((p) => this.isFilled(p.id)).length;
+                    },
+
+                    get progressPercent() {
+                        if (this.products.length === 0) return 0;
+                        return Math.round((this.filledCount / this.products.length) * 100);
+                    },
+
+                    get allFilled() {
+                        return this.products.length > 0 && this.filledCount === this.products.length;
+                    },
+
+                    getRowTerjual(productId) {
+                        if (!this.isFilled(productId)) return 0;
+                        const item = this.entries[productId];
+                        return Number(item.stok_awal) - Number(item.stok_akhir);
+                    },
+
+                    getRowRevenue(product) {
+                        return this.getRowTerjual(product.id) * Number(product.harga || 0);
+                    },
+
+                    openDetail(product) {
+                        this.activeProduct = product;
+                        this.detailErrors = { stok_awal: '', stok_akhir: '' };
+
+                        if (this.isFilled(product.id)) {
+                            this.detailForm = {
+                                stok_awal: String(this.entries[product.id].stok_awal),
+                                stok_akhir: String(this.entries[product.id].stok_akhir),
+                            };
+                        } else {
+                            this.detailForm = {
+                                stok_awal: product.suggested_stok_awal !== null && product.suggested_stok_awal !== undefined
+                                    ? String(product.suggested_stok_awal)
+                                    : '',
+                                stok_akhir: '',
+                            };
+                        }
+
+                        this.step = 'detail';
+                    },
+
+                    cancelDetail() {
+                        this.activeProduct = null;
+                        this.detailErrors = { stok_awal: '', stok_akhir: '' };
+                        this.step = 'table';
+                    },
+
+                    parseStrictNonNegativeInt(val) {
+                        if (val === '' || val === null || val === undefined) return { ok: false, reason: 'required' };
+                        const str = String(val).trim();
+                        if (!/^\d+$/.test(str)) {
+                            if (/^-\d+$/.test(str)) return { ok: false, reason: 'negative' };
+                            return { ok: false, reason: 'integer' };
+                        }
+                        return { ok: true, value: parseInt(str, 10) };
+                    },
+
+                    get detailPreview() {
+                        if (!this.activeProduct) return { valid: false, terjual: 0, pendapatan: 0 };
+                        const awal = this.parseStrictNonNegativeInt(this.detailForm.stok_awal);
+                        const akhir = this.parseStrictNonNegativeInt(this.detailForm.stok_akhir);
+                        if (!awal.ok || !akhir.ok || akhir.value > awal.value) {
+                            return { valid: false, terjual: 0, pendapatan: 0 };
+                        }
+                        const terjual = awal.value - akhir.value;
+                        return {
+                            valid: true,
+                            terjual,
+                            pendapatan: terjual * Number(this.activeProduct.harga || 0),
+                        };
+                    },
+
+                    validateDetail() {
+                        const errors = { stok_awal: '', stok_akhir: '' };
+                        const awal = this.parseStrictNonNegativeInt(this.detailForm.stok_awal);
+                        const akhir = this.parseStrictNonNegativeInt(this.detailForm.stok_akhir);
+
+                        if (!awal.ok) {
+                            errors.stok_awal = awal.reason === 'required'
+                                ? 'Stok awal wajib diisi.'
+                                : (awal.reason === 'negative' ? 'Stok awal tidak boleh negatif.' : 'Stok awal harus berupa angka bulat.');
+                        }
+
+                        if (!akhir.ok) {
+                            errors.stok_akhir = akhir.reason === 'required'
+                                ? 'Stok akhir wajib diisi.'
+                                : (akhir.reason === 'negative' ? 'Stok akhir tidak boleh negatif.' : 'Stok akhir harus berupa angka bulat.');
+                        }
+
+                        if (awal.ok && akhir.ok && akhir.value > awal.value) {
+                            errors.stok_akhir = 'Stok akhir tidak boleh lebih besar dari stok awal';
+                        }
+
+                        this.detailErrors = errors;
+                        return !errors.stok_awal && !errors.stok_akhir;
+                    },
+
+                    saveDetail() {
+                        if (!this.validateDetail() || !this.activeProduct) return;
+
+                        const awal = parseInt(String(this.detailForm.stok_awal).trim(), 10);
+                        const akhir = parseInt(String(this.detailForm.stok_akhir).trim(), 10);
+
+                        this.entries = {
+                            ...this.entries,
+                            [this.activeProduct.id]: {
+                                stok_awal: awal,
+                                stok_akhir: akhir,
+                            },
+                        };
+
+                        this.hasUnsavedChanges = true;
+                        this.persistDraft();
+                        this.activeProduct = null;
+                        this.step = 'table';
+                    },
+
+                    goToSummary() {
+                        if (!this.allFilled) return;
+                        this.step = 'summary';
+                        this.persistDraft();
+                    },
+
+                    get summaryRows() {
+                        return this.products
+                            .filter((p) => this.isFilled(p.id))
+                            .map((p) => {
+                                const entry = this.entries[p.id];
+                                const terjual = Number(entry.stok_awal) - Number(entry.stok_akhir);
+                                const harga = Number(p.harga || 0);
+                                return {
+                                    id: p.id,
+                                    nama_menu: p.nama_menu,
+                                    stok_awal: Number(entry.stok_awal),
+                                    stok_akhir: Number(entry.stok_akhir),
+                                    terjual,
+                                    harga,
+                                    pendapatan: terjual * harga,
+                                };
+                            });
+                    },
+
+                    get totalTerjual() {
+                        return this.summaryRows.reduce((sum, r) => sum + r.terjual, 0);
+                    },
+
+                    get totalPendapatanSeharusnya() {
+                        return this.summaryRows.reduce((sum, r) => sum + r.pendapatan, 0);
+                    },
+
+                    setUangDiterima(numericVal) {
+                        if (numericVal === null || numericVal === undefined || Number.isNaN(numericVal)) {
+                            this.uangDiterimaNumeric = null;
+                            this.uangDiterimaDisplay = '';
+                            return;
+                        }
+                        this.uangDiterimaNumeric = numericVal;
+                        this.uangDiterimaDisplay = new Intl.NumberFormat('id-ID').format(numericVal);
+                    },
+
+                    onUangDiterimaInput(event) {
+                        const digits = String(event.target.value || '').replace(/\D/g, '');
+                        this.uangDiterimaError = '';
+                        if (!digits) {
+                            this.uangDiterimaNumeric = null;
+                            this.uangDiterimaDisplay = '';
+                            event.target.value = '';
+                            this.persistDraft();
+                            return;
+                        }
+                        const val = parseInt(digits, 10);
+                        this.setUangDiterima(val);
+                        event.target.value = this.uangDiterimaDisplay;
+                        this.hasUnsavedChanges = true;
+                        this.persistDraft();
+                    },
+
+                    get selisih() {
+                        if (this.uangDiterimaNumeric === null) return 0;
+                        return this.uangDiterimaNumeric - this.totalPendapatanSeharusnya;
+                    },
+
+                    get resultStatus() {
+                        if (this.selisih > 0) return 'UNTUNG';
+                        if (this.selisih < 0) return 'RUGI';
+                        return 'SESUAI';
+                    },
+
+                    enableEditMode() {
+                        if (!this.canEdit) return;
+                        this.isEditing = true;
+                        this.step = 'table';
+                    },
+
+                    startFreshRecap() {
+                        if (this.isFinalized) return;
+                        this.entries = {};
+                        this.uangDiterimaDisplay = '';
+                        this.uangDiterimaNumeric = null;
+                        this.uangDiterimaError = '';
+                        this.catatan = '';
+                        this.hasUnsavedChanges = false;
+                        this.clearDraft();
+                        this.step = 'table';
+                    },
+
+                    handleSummarySubmit(event) {
+                        if (this.uangDiterimaNumeric === null) {
+                            event.preventDefault();
+                            this.uangDiterimaError = 'Uang diterima wajib diisi.';
+                            return;
+                        }
+                        this.clearDraft();
+                    },
+
+                    onDateChange(event) {
+                        const nextDate = event.target.value;
+                        if (!nextDate || nextDate === this.tanggal) return;
+
+                        if (this.hasUnsavedChanges && !this.isFinalized) {
+                            const ok = window.confirm('Anda memiliki isian stok yang belum disimpan untuk tanggal ini. Yakin ingin pindah tanggal?');
+                            if (!ok) {
+                                event.target.value = this.tanggal;
+                                return;
+                            }
+                        }
+
+                        window.location.href = `${this.baseUrl}?tanggal=${encodeURIComponent(nextDate)}`;
+                    },
+
+                    formatNumber(num) {
+                        return new Intl.NumberFormat('id-ID').format(Number(num || 0));
+                    },
+
+                    formatRupiah(num) {
+                        return 'Rp ' + new Intl.NumberFormat('id-ID').format(Math.round(Number(num || 0)));
+                    },
+                };
+            }
+        </script>
+    @endpush
 </x-layouts.dashboard>

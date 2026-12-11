@@ -21,7 +21,7 @@ class DashboardController extends Controller
 
         // Perbandingan omzet per kantin.
         $perbandinganKantin = Kantin::query()
-            ->withSum([
+            ->  withSum([
                 'transaksiPenjualan as omzet_total' => fn ($q) => $q->where('status', 'selesai'),
             ], 'total_harga')
             ->withSum([

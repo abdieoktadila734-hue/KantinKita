@@ -27,7 +27,7 @@
                             <div class="mt-3 space-y-2">
                                 @foreach ($rekap->detail as $baris)
                                     <div class="flex items-start justify-between gap-3 text-xs">
-                                        <span class="text-ink-secondary">{{ $baris->nama_menu }}<span class="block text-ink-muted">{{ $baris->terjualSetelahIstirahatPertama() }} + {{ $baris->terjualSetelahIstirahatKedua() }} terjual · {{ $baris->nama_pemasok ?? 'Milik kantin' }}</span></span>
+                                        <span class="text-ink-secondary">{{ $baris->nama_menu }}<span class="block text-ink-muted">{{ $baris->jumlahTerjual() }} total terjual ({{ $baris->terjualSetelahIstirahatPertama() }} + {{ $baris->terjualSetelahIstirahatKedua() }}) · {{ $baris->nama_pemasok ?? 'Milik kantin' }}</span></span>
                                         <span class="font-mono font-semibold text-ink whitespace-nowrap">{{ rupiah($baris->totalRupiahTerjual() / 100) }}</span>
                                     </div>
                                 @endforeach

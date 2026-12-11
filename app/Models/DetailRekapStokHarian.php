@@ -72,13 +72,17 @@ class DetailRekapStokHarian extends Model
         return $this->stok_setelah_istirahat_pertama + $this->tambahan_stok_kedua - $this->stok_setelah_istirahat_kedua;
     }
 
+    // Jumlahkan penjualan dari dua waktu istirahat.
+    public function jumlahTerjual(): int
+    {
+        return $this->terjualSetelahIstirahatPertama() + $this->terjualSetelahIstirahatKedua();
+    }
+
     // Hitung omzet dari menu yang terjual.
     public function totalRupiahTerjual(): int
     {
         $hargaDalamSen = (int) round(((float) $this->harga_satuan) * 100);
-        $jumlahTerjual = $this->terjualSetelahIstirahatPertama() + $this->terjualSetelahIstirahatKedua();
-
-        return $hargaDalamSen * $jumlahTerjual;
+        return $hargaDalamSen * $this->jumlahTerjual();
     }
 
     // Hitung bagian sekolah dalam satuan sen.
